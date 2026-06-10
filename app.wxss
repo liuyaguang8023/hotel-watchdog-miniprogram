@@ -107,7 +107,7 @@ page {
   font-weight: 600;
   border-radius: var(--radius-btn);
   border: none;
-  line-height: 1;
+  line-height: 1.6;
   transition: all 0.15s ease;
 }
 
@@ -134,7 +134,7 @@ page {
   font-weight: 600;
   border-radius: var(--radius-btn);
   border: 1.5px solid currentColor;
-  line-height: 1;
+  line-height: 1.6;
   transition: all 0.15s ease;
 }
 
@@ -284,7 +284,7 @@ page {
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.4;
   border-radius: var(--radius-badge);
 }
 
@@ -300,4 +300,52 @@ page {
   height: 1px;
   background: var(--color-border-light);
   margin: 0;
+}
+
+/* ========================================
+ * 排版工具类（V1.1）
+ * ======================================== */
+
+/* fine-print — 11px/400/1.6/0.3px */
+.fine-print {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.3px;
+  color: var(--color-gray-500);
+}
+
+/* caption — 13px/400/1.5/0.2px */
+.caption-text {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+  color: var(--color-gray-500);
+}
+
+/* nano — 10px/600/1.4/0.4px */
+.nano-text {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.4px;
+}
+
+/* ========================================
+ * 动画 Keyframes
+ * ======================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.75); }
+}
+
+@keyframes scroll-feed {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
 }

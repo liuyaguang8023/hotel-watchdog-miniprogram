@@ -78,10 +78,11 @@ page {
   --font-subtitle: 500 16px/1.4 var(--font-display);
   --font-body: 400 15px/1.6 var(--font-display);
   --font-body-strong: 600 15px/1.6 var(--font-display);
-  --font-caption: 400 13px/1.4 var(--font-display);
+  --font-caption: 400 13px/1.5 var(--font-display);
   --font-caption-strong: 600 13px/1.4 var(--font-display);
-  --font-fine-print: 400 11px/1.35 var(--font-display);
-  --font-nano: 500 10px/1.2 var(--font-display);
+  --font-fine-print: 400 11px/1.6 var(--font-display);
+  --font-nano: 600 10px/1.4 var(--font-display);
+  --font-nano-letter-spacing: 0.4px;
 
   /* ========================================
    * 10. 间距系统 (基数 4px)

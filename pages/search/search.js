@@ -2,13 +2,19 @@ const api = require('../../utils/api')
 
 Page({
   data: {
+    // 搜索
     keyword: '',
+    searchKeyword: '',
+    searchFocused: false,
+    autoFocus: false,
+    hasSearched: false,
+
+    // 加载
     loading: false,
     hotels: [],
     totalCount: 0,
     hasMore: false,
     page: 1,
-    violationFilter: '',
 
     // 违规类型筛选
     filterCategories: [
@@ -28,13 +34,22 @@ Page({
     ],
     activeSort: 'default',
     sortLabel: '排序',
-
-    // 筛选面板
-    filterPanelVisible: false,
+    sortPanelVisible: false,
 
     // 地区筛选
     selectedRegion: [],
-    regionDisplay: '全国'
+    regionDisplay: '全国',
+
+    // 搜索建议
+    recentSearches: [],
+    hotSearches: [
+      { name: '汉庭酒店' },
+      { name: '如家酒店' },
+      { name: '7天连锁酒店' },
+      { name: '全季酒店' },
+      { name: '维也纳酒店' },
+      { name: '锦江之星' }
+    ]
   },
 
   onLoad(options) {
@@ -42,6 +57,8 @@ Page({
     const province = options.province ? decodeURIComponent(options.province) : ''
     const city = options.city ? decodeURIComponent(options.city) : ''
     const district = options.district ? decodeURIComponent(options.district) : ''
+    const category = options.category || 'all'
+    const categoryLabel = options.categoryLabel ? decodeURIComponent(options.categoryLabel) : ''
 
     // 构建地区信息
     const region = []
@@ -49,24 +66,97 @@ Page({
     if (city) region.push(city)
     if (district) region.push(district)
 
-    const displayKeyword = keyword || city || province || ''
     const regionDisplay = region.length > 0 ? region.join(' ') : '全国'
 
     this.setData({
-      keyword: displayKeyword,
+      keyword,
+      searchKeyword: keyword,
       selectedRegion: region,
-      regionDisplay
+      regionDisplay,
+      activeCategory: category,
+      // 如果有关键词或筛选条件，自动聚焦到输入框方便修改
+      autoFocus: !!keyword
     })
 
-    if (displayKeyword || region.length > 0) {
+    // 加载搜索历史
+    this._loadRecentSearches()
+
+    // 有搜索条件时执行搜索
+    if (keyword || region.length > 0 || category !== 'all') {
       this._performSearch()
     }
   },
 
-  // 返回搜索
+  onShow() {
+    this._loadRecentSearches()
+  },
+
+  // ========================================
+  // 搜索栏
+  // ========================================
+  onSearchInput(e) {
+    this.setData({ searchKeyword: e.detail.value })
+  },
+
+  onSearchFocus() {
+    this.setData({ searchFocused: true })
+  },
+
+  onSearchBlur() {
+    // 延迟收起，让建议项点击事件先触发
+    setTimeout(() => {
+      this.setData({ searchFocused: false })
+    }, 200)
+  },
+
+  onClearSearch() {
+    this.setData({
+      searchKeyword: '',
+      keyword: '',
+      searchFocused: true
+    })
+  },
+
+  onSearchConfirm() {
+    const keyword = this.data.searchKeyword.trim()
+    if (!keyword) {
+      wx.showToast({ title: '请输入酒店名称', icon: 'none' })
+      return
+    }
+    this.setData({
+      keyword,
+      searchFocused: false,
+      page: 1,
+      hotels: [],
+      hasSearched: true
+    })
+    this._saveSearch(keyword)
+    this._performSearch()
+  },
+
+  // 点击搜索建议
+  onTapSuggestion(e) {
+    const keyword = e.currentTarget.dataset.keyword
+    this.setData({
+      keyword,
+      searchKeyword: keyword,
+      searchFocused: false,
+      page: 1,
+      hotels: [],
+      hasSearched: true
+    })
+    this._saveSearch(keyword)
+    this._performSearch()
+  },
+
+  // 返回上一页
   onBackToSearch() {
     wx.navigateBack()
   },
+
+  // ========================================
+  // 筛选
+  // ========================================
 
   // 违规类型筛选
   onFilterCategory(e) {
@@ -81,8 +171,8 @@ Page({
 
   // 地区筛选变更
   onRegionChange(e) {
-    const region = e.detail.value  // [province, city, district]
-    const display = region.join(' ')
+    const region = e.detail.value
+    const display = region.filter(Boolean).join(' ') || '全国'
     this.setData({
       selectedRegion: region,
       regionDisplay: display,
@@ -93,12 +183,12 @@ Page({
   },
 
   // 排序面板
-  onToggleFilterPanel() {
-    this.setData({ filterPanelVisible: true })
+  onToggleSortPanel() {
+    this.setData({ sortPanelVisible: true })
   },
 
-  onCloseFilterPanel() {
-    this.setData({ filterPanelVisible: false })
+  onCloseSortPanel() {
+    this.setData({ sortPanelVisible: false })
   },
 
   onSelectSort(e) {
@@ -110,11 +200,21 @@ Page({
     })
   },
 
+  onConfirmSort() {
+    this.setData({
+      sortPanelVisible: false,
+      page: 1,
+      hotels: []
+    })
+    this._performSearch()
+  },
+
+  // 重置所有筛选
   onResetFilter() {
     this.setData({
+      activeCategory: 'all',
       activeSort: 'default',
       sortLabel: '排序',
-      activeCategory: 'all',
       selectedRegion: [],
       regionDisplay: '全国',
       page: 1,
@@ -123,14 +223,9 @@ Page({
     this._performSearch()
   },
 
-  onConfirmFilter() {
-    this.setData({
-      filterPanelVisible: false,
-      page: 1,
-      hotels: []
-    })
-    this._performSearch()
-  },
+  // ========================================
+  // 搜索结果
+  // ========================================
 
   // 酒店详情
   onHotelTap(e) {
@@ -147,12 +242,25 @@ Page({
     this._performSearch(true)
   },
 
-  // 返回首页
-  onBackToHome() {
-    wx.navigateBack()
+  // ========================================
+  // 搜索历史
+  // ========================================
+  onClearHistory() {
+    wx.showModal({
+      title: '清除记录',
+      content: '确定要清除所有搜索记录吗？',
+      success: (res) => {
+        if (res.confirm) {
+          wx.removeStorageSync('recentSearches')
+          this.setData({ recentSearches: [] })
+        }
+      }
+    })
   },
 
+  // ========================================
   // 搜索请求
+  // ========================================
   _performSearch(append = false) {
     this.setData({ loading: true })
 
@@ -181,10 +289,7 @@ Page({
             ? [...this.data.hotels, ...data.hotels]
             : data.hotels,
           totalCount: data.total,
-          hasMore: data.hasMore,
-          violationFilter: this.data.activeCategory !== 'all'
-            ? this.data.filterCategories.find(c => c.value === this.data.activeCategory)?.label
-            : ''
+          hasMore: data.hasMore
         })
       })
       .catch(err => {
@@ -193,4 +298,21 @@ Page({
         wx.showToast({ title: err.message || '搜索失败，请重试', icon: 'none' })
       })
   },
+
+  // ========================================
+  // 搜索记录存储
+  // ========================================
+  _saveSearch(keyword) {
+    let searches = wx.getStorageSync('recentSearches') || []
+    searches = searches.filter(item => item !== keyword)
+    searches.unshift(keyword)
+    searches = searches.slice(0, 10)
+    wx.setStorageSync('recentSearches', searches)
+    this.setData({ recentSearches: searches })
+  },
+
+  _loadRecentSearches() {
+    const searches = wx.getStorageSync('recentSearches') || []
+    this.setData({ recentSearches: searches })
+  }
 })

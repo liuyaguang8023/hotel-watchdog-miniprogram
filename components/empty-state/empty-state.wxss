@@ -24,7 +24,7 @@
   line-height: 1;
 }
 
-/* 主标题 — 18px/600/#4A4A5A */
+/* 主标题 — 18px/600/#4A4A5A，行高 1.35 */
 .empty-state__title {
   font-size: 18px;
   font-weight: 600;
@@ -33,12 +33,13 @@
   margin-bottom: 8px;
 }
 
-/* 副标题 — 13px/400/#8E8E9A，最大宽度 280px */
+/* 副标题 — fine-print: 13px/400/0.2px/#8E8E9A，行高 1.6 */
 .empty-state__desc {
   font-size: 13px;
   font-weight: 400;
   color: #8E8E9A;
   line-height: 1.6;
+  letter-spacing: 0.2px;
   max-width: 280px;
   margin-bottom: 24px;
 }

@@ -32,7 +32,7 @@
   display: inline-block;
   margin-top: 6px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: #2563EB;
   line-height: 1.4;
 }

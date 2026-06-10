@@ -1,8 +1,9 @@
 {
   "usingComponents": {
     "hotel-card": "../../components/hotel-card/hotel-card",
-    "empty-state": "../../components/empty-state/empty-state",
     "bottom-sheet": "../../components/bottom-sheet/bottom-sheet"
   },
-  "navigationBarTitleText": "查询结果"
+  "navigationBarTitleText": "住了么",
+  "navigationBarBackgroundColor": "#1A365D",
+  "navigationBarTextStyle": "white"
 }

@@ -1,98 +1,113 @@
 <view class="page">
-  <!-- 品牌区：48px 顶部留白 + 品牌标题 -->
-  <view class="brand-area">
-    <text class="brand-title">Hotel Watchdog</text>
-    <text class="brand-subtitle">查酒店，先查安全记录</text>
-  </view>
-
-  <!-- 搜索框区域 -->
-  <view class="search-area">
-    <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
-      <!-- 搜索图标 -->
-      <view class="search-box__icon">
-        <text class="search-box__icon-svg">🔍</text>
-      </view>
-      <!-- 输入框 -->
-      <input
-        class="search-box__input"
-        type="text"
-        placeholder="输入酒店名称或地址"
-        placeholder-class="search-box__placeholder"
-        value="{{searchKeyword}}"
-        focus="{{searchFocused}}"
-        bindinput="onSearchInput"
-        bindfocus="onSearchFocus"
-        bindblur="onSearchBlur"
-        bindconfirm="onSearchConfirm"
-        confirm-type="search"
-      />
-      <!-- 清除按钮 -->
-      <view wx:if="{{searchKeyword}}" class="search-box__clear" bind:tap="onClearSearch">
-        <text class="search-box__clear-icon">✕</text>
-      </view>
-    </view>
-
-  </view>
-
-  <!-- 搜索框获得焦点或有关键词时：展示搜索建议 -->
-  <view wx:if="{{searchFocused || searchKeyword}}" class="search-suggestions">
-    <!-- 热门搜索 -->
-    <view class="suggest-section">
-      <text class="suggest-section__title">热门搜索</text>
-      <view class="suggest-tags">
-        <text
-          wx:for="{{hotSearches}}"
-          wx:key="*this"
-          class="suggest-tag"
-          bind:tap="onTapHotSearch"
-          data-keyword="{{item}}"
-        >{{item}}</text>
+  <!-- Hero Section：搜索 -->
+  <view class="hero">
+    <!-- Search Bar -->
+    <view class="search-wrapper">
+      <view class="search-input-box {{searchFocused ? 'search-input-box--focused' : ''}}">
+        <text class="search-input-icon">🔍</text>
+        <input
+          class="search-input"
+          type="text"
+          placeholder="输入酒店名称，如：汉庭、全季、亚朵"
+          placeholder-class="search-placeholder"
+          value="{{searchKeyword}}"
+          focus="{{searchFocused}}"
+          bindinput="onSearchInput"
+          bindfocus="onSearchFocus"
+          bindblur="onSearchBlur"
+          bindconfirm="onSearchConfirm"
+          confirm-type="search"
+        />
+        <button class="search-btn" bind:tap="onSearchConfirm">查询</button>
       </view>
     </view>
   </view>
 
-  <!-- 默认状态：热门城市 + 最近搜索 -->
-  <view wx:else class="home-content">
-    <!-- 热门城市快捷入口 — 3 列网格 -->
-    <view class="section">
-      <text class="section__title">热门城市</text>
-      <view class="city-grid">
-        <view
-          wx:for="{{hotCities}}"
-          wx:key="id"
-          class="city-chip"
-          bind:tap="onTapCity"
-          data-city="{{item}}"
-        >
-          <text class="city-chip__icon">📍</text>
-          <text class="city-chip__name">{{item.name}}</text>
-        </view>
-      </view>
+  <!-- Sentiment Live Feed — 酒店舆情滚动 -->
+  <view class="sentiment-section">
+    <view class="sentiment-header">
+      <view class="sentiment-dot"></view>
+      <text class="sentiment-label">实时酒店舆情</text>
+      <text class="sentiment-count">更新于 {{lastUpdateTime}}</text>
     </view>
-
-    <!-- 最近搜索记录 -->
-    <view wx:if="{{recentSearches.length > 0}}" class="section">
-      <view class="section__header">
-        <text class="section__title">最近搜索</text>
-        <text class="section__action" bind:tap="onClearHistory">清除记录</text>
-      </view>
-      <view class="history-list">
-        <view
-          wx:for="{{recentSearches}}"
-          wx:key="index"
-          class="history-item"
-          bind:tap="onTapHistory"
-          data-keyword="{{item}}"
-        >
-          <text class="history-item__icon">🕐</text>
-          <text class="history-item__text text-ellipsis">{{item}}</text>
-        </view>
+    <view class="sentiment-feed {{feedPaused ? 'sentiment-feed--paused' : ''}}" bindtouchstart="onFeedTouchStart" bindtouchend="onFeedTouchEnd">
+      <view class="sentiment-track">
+        <!-- 循环两组数据实现无缝滚动 -->
+        <block wx:for="{{sentimentItems}}" wx:key="id">
+          <view class="sentiment-item" bind:tap="onTapSentiment" data-id="{{item.id}}">
+            <view class="sentiment-type-dot dot-{{item.type}}"></view>
+            <view class="sentiment-content">
+              <text class="sentiment-hotel">{{item.hotel}}</text>
+              <text class="sentiment-desc">{{item.desc}}</text>
+              <view class="sentiment-meta">
+                <text class="sentiment-tag-text tag-{{item.type}}">{{item.tagLabel}}</text>
+                <text class="sentiment-time">{{item.time}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+        <!-- 第二组（无缝循环） -->
+        <block wx:for="{{sentimentItems}}" wx:key="id">
+          <view class="sentiment-item" bind:tap="onTapSentiment" data-id="{{item.id}}">
+            <view class="sentiment-type-dot dot-{{item.type}}"></view>
+            <view class="sentiment-content">
+              <text class="sentiment-hotel">{{item.hotel}}</text>
+              <text class="sentiment-desc">{{item.desc}}</text>
+              <view class="sentiment-meta">
+                <text class="sentiment-tag-text tag-{{item.type}}">{{item.tagLabel}}</text>
+                <text class="sentiment-time">{{item.time}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
       </view>
     </view>
   </view>
 
-  <!-- 底部免责声明 -->
-  <view class="disclaimer">
-    <text class="disclaimer__text">本小程序仅展示政府部门公开的行政处罚记录，数据来源于各地方政务公开平台。查询结果仅供参考，不构成任何法律意义上的酒店安全认证或背书。</text>
+  <!-- Quick Categories — 快捷分类 4 列 -->
+  <view class="categories">
+    <view
+      wx:for="{{categoryItems}}"
+      wx:key="type"
+      class="category-item"
+      bind:tap="onTapCategory"
+      data-type="{{item.type}}"
+    >
+      <view class="category-icon cat-{{item.type}}">
+        <text class="category-icon-text">{{item.icon}}</text>
+      </view>
+      <text class="category-label">{{item.label}}</text>
+    </view>
   </view>
+
+  <!-- Hot Searches — 热门搜索 -->
+  <view class="hot-section">
+    <view class="hot-title">
+      <text class="fire-icon">🔥</text> 热门搜索
+    </view>
+    <view class="hot-list">
+      <view
+        wx:for="{{hotSearches}}"
+        wx:key="index"
+        class="hot-item"
+        bind:tap="onTapHotSearch"
+        data-keyword="{{item.name}}"
+      >
+        <view class="hot-rank rank-{{item.rank <= 3 ? item.rank : 'other'}}">{{item.rank}}</view>
+        <text class="hot-name">{{item.name}}</text>
+        <text class="hot-badge">{{item.violationCount}}条违规</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Footer — 底部信息 -->
+  <view class="footer">
+    <text class="footer-text">
+      数据来源：国家企业信用信息公示系统、各地市场监管局、\n消防/卫健委等政府公开行政处罚文书
+    </text>
+    <text class="footer-link" bind:tap="onTapDisclaimer">关于数据来源 & 免责声明</text>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="bottom-safe"></view>
 </view>

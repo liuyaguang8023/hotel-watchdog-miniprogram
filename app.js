@@ -8,7 +8,7 @@ App({
   globalData: {
     systemInfo: null,
     // 后台 API 地址（上线时改为生产域名）
-    apiBaseUrl: 'https://your-domain.com',
+    apiBaseUrl: 'http://localhost:8080',
     // 热门城市数据
     hotCities: [
       { name: '北京', id: 'beijing' },
