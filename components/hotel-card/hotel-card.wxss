@@ -1,0 +1,98 @@
+.hotel-card {
+  background: #FFFFFF;
+  border: 1px solid #F0F0F4;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(26, 26, 46, 0.06);
+  transition: box-shadow 0.15s ease;
+}
+
+/* 有违规记录的酒店：左侧红色强调线 */
+.hotel-card--highlight {
+  border-left: 3px solid #DC2626;
+  padding-left: 13px; /* 16px - 3px border */
+}
+
+.hotel-card:active {
+  box-shadow: 0 2px 8px rgba(26, 26, 46, 0.08);
+}
+
+/* 主体区域：酒店名 + 地址 + 角标 */
+.hotel-card__body {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hotel-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.hotel-card__name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1A1A2E;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.hotel-card__address {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8E8E9A;
+  line-height: 1.4;
+}
+
+/* 违规次数角标 */
+.hotel-card__badge {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 2px 7px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 10px;
+}
+
+/* 违规标签行 */
+.hotel-card__tags {
+  margin-top: 12px;
+}
+
+/* 底部元信息 */
+.hotel-card__meta {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.hotel-card__brand {
+  color: #2563EB;
+}
+
+.hotel-card__source {
+  color: #8E8E9A;
+}
+
+/* 工具类 */
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,25 @@
+<view class="hotel-card {{highlight ? 'hotel-card--highlight' : ''}}" bind:tap="onTap">
+  <view class="hotel-card__body">
+    <!-- 酒店基本信息 -->
+    <view class="hotel-card__info">
+      <view class="hotel-card__name text-ellipsis">{{hotel.name}}</view>
+      <view class="hotel-card__address text-ellipsis">{{hotel.address}}</view>
+    </view>
+
+    <!-- 违规次数角标（有违规记录时展示） -->
+    <view wx:if="{{hotel.violationCount > 0}}" class="hotel-card__badge">
+      <text class="badge-count">{{hotel.violationCount}}</text>
+    </view>
+  </view>
+
+  <!-- 违规标签行 -->
+  <view wx:if="{{hotel.tags && hotel.tags.length > 0}}" class="hotel-card__tags">
+    <violation-tag tags="{{hotel.tags}}" />
+  </view>
+
+  <!-- 品牌/来源信息 -->
+  <view wx:if="{{hotel.brand || hotel.source}}" class="hotel-card__meta">
+    <text wx:if="{{hotel.brand}}" class="hotel-card__brand">{{hotel.brand}}</text>
+    <text wx:if="{{hotel.source}}" class="hotel-card__source">{{hotel.source}}</text>
+  </view>
+</view>

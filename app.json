@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/search/search",
+    "pages/detail/detail"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1A365D",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "Hotel Watchdog",
+    "navigationStyle": "default",
+    "backgroundColor": "#F7F7FA",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

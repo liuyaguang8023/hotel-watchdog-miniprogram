@@ -1,0 +1,98 @@
+<view class="page">
+  <!-- 酒店信息卡片 -->
+  <view class="hotel-info-card">
+    <view class="hotel-info-card__header">
+      <text class="hotel-name">{{hotel.name}}</text>
+      <view class="hotel-rating" wx:if="{{hotel.brand}}">
+        <text class="hotel-brand">{{hotel.brand}}</text>
+      </view>
+    </view>
+    <view class="hotel-address">
+      <text class="hotel-address__icon">📍</text>
+      <text class="hotel-address__text">{{hotel.address}}</text>
+    </view>
+  </view>
+
+  <!-- 违规概览区 -->
+  <view class="violation-overview" wx:if="{{hotel.violationCount > 0}}">
+    <text class="overview-title">违规记录概览</text>
+    <view class="overview-cards">
+      <!-- 安全类 -->
+      <view class="overview-card overview-card--safety">
+        <text class="overview-card__count">{{violationCounts.safety}}</text>
+        <text class="overview-card__label">安全类</text>
+      </view>
+      <!-- 卫生类 -->
+      <view class="overview-card overview-card--hygiene">
+        <text class="overview-card__count">{{violationCounts.hygiene}}</text>
+        <text class="overview-card__label">卫生类</text>
+      </view>
+      <!-- 价格类 -->
+      <view class="overview-card overview-card--price">
+        <text class="overview-card__count">{{violationCounts.price}}</text>
+        <text class="overview-card__label">价格类</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 违规记录时间线 -->
+  <view class="timeline-section">
+    <text class="overview-title">违规记录</text>
+
+    <view wx:if="{{violations.length > 0}}" class="timeline">
+      <view
+        wx:for="{{violations}}"
+        wx:key="id"
+        class="timeline-item"
+      >
+        <!-- 时间线节点 -->
+        <view class="timeline-node">
+          <view class="timeline-node__dot timeline-node__dot--{{item.category}}"></view>
+          <view wx:if="{{index < violations.length - 1}}" class="timeline-node__line"></view>
+        </view>
+
+        <!-- 记录内容 -->
+        <view class="timeline-content">
+          <!-- 日期 + 标签 -->
+          <view class="timeline-content__header">
+            <text class="timeline-date">{{item.date}}</text>
+            <view class="tag tag-{{item.category}}">{{item.tagLabel}}</view>
+          </view>
+
+          <!-- 处罚摘要 -->
+          <text class="timeline-summary">{{item.summary}}</text>
+
+          <!-- 处罚文号 -->
+          <text wx:if="{{item.penaltyNo}}" class="timeline-penalty-no">
+            处罚文号：{{item.penaltyNo}}
+          </text>
+
+          <!-- 来源链接 -->
+          <view wx:if="{{item.source}}" class="timeline-source">
+            <text class="timeline-source__label">数据来源：</text>
+            <text class="timeline-source__link" bind:tap="onOpenSource" data-url="{{item.sourceUrl}}">{{item.source}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无违规记录时的空状态 -->
+    <view wx:else class="timeline-empty">
+      <empty-state-custom title="未查询到公开违规记录" description="此结果仅反映公开监管处罚记录，不代表酒店无风险" />
+    </view>
+  </view>
+
+  <!-- 底部占位（为固定操作栏留空间） -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部固定操作栏 -->
+  <view class="bottom-bar safe-area-bottom">
+    <button class="btn-secondary" bind:tap="onFollow">
+      <text wx:if="{{!isFollowed}}">☆ 关注</text>
+      <text wx:else>★ 已关注</text>
+    </button>
+    <button class="btn-primary" bind:tap="onShare" open-type="share">
+      分享
+    </button>
+  </view>
+</view>

@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "violation-tag": "../violation-tag/violation-tag"
+  }
+}

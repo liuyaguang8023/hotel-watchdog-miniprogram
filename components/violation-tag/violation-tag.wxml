@@ -1,0 +1,15 @@
+<view class="violation-tags">
+  <!-- 最多展示 3 个标签 -->
+  <view
+    wx:for="{{displayTags}}"
+    wx:key="type"
+    class="tag tag-{{item.color}}"
+  >
+    <text class="tag-dot tag-dot-{{item.color}}">●</text>
+    {{item.label}}
+  </view>
+  <!-- 超出 3 个显示 +N -->
+  <view wx:if="{{overflowCount > 0}}" class="tag tag-overflow">
+    +{{overflowCount}}
+  </view>
+</view>

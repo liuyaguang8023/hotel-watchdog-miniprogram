@@ -1,0 +1,122 @@
+<view class="page">
+  <!-- 顶部搜索栏（精简版，点击跳回首页搜索） -->
+  <view class="search-bar">
+    <view class="search-bar__box" bind:tap="onBackToSearch">
+      <text class="search-bar__icon">🔍</text>
+      <text class="search-bar__text">{{keyword || '输入酒店名称或地址'}}</text>
+    </view>
+  </view>
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view class="filter-bar__scroll">
+      <!-- 地区筛选 -->
+      <picker
+        mode="region"
+        value="{{selectedRegion}}"
+        bindchange="onRegionChange"
+        class="filter-region-picker"
+      >
+        <view class="filter-chip filter-chip--region {{selectedRegion[0] ? 'filter-chip--active' : ''}}">
+          <text class="filter-chip__icon">📍</text>
+          {{regionDisplay}}
+          <text class="filter-chip__arrow">▼</text>
+        </view>
+      </picker>
+      <view class="filter-bar__divider"></view>
+      <!-- 违规类型筛选 -->
+      <view
+        wx:for="{{filterCategories}}"
+        wx:key="value"
+        class="filter-chip {{activeCategory === item.value ? 'filter-chip--active' : ''}}"
+        bind:tap="onFilterCategory"
+        data-value="{{item.value}}"
+      >
+        <text wx:if="{{item.dotColor}}" class="filter-chip__dot" style="color: {{item.dotColor}}">●</text>
+        {{item.label}}
+      </view>
+      <view class="filter-bar__divider"></view>
+      <!-- 排序筛选 -->
+      <view
+        class="filter-chip filter-chip--sort {{activeSort !== 'default' ? 'filter-chip--active' : ''}}"
+        bind:tap="onToggleFilterPanel"
+      >
+        {{sortLabel}}
+        <text class="filter-chip__arrow">▼</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-area">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">查询中...</text>
+  </view>
+
+  <!-- 搜索结果列表 -->
+  <view wx:elif="{{hotels.length > 0}}" class="results-list">
+    <view class="results-summary">
+      <text class="results-summary__count">找到 <text class="results-summary__num">{{totalCount}}</text> 家酒店</text>
+      <text wx:if="{{selectedRegion[0]}}" class="results-summary__filter">📍 {{regionDisplay}}</text>
+      <text wx:if="{{violationFilter}}" class="results-summary__filter">{{violationFilter}}违规记录</text>
+    </view>
+
+    <view
+      wx:for="{{hotels}}"
+      wx:key="id"
+      class="results-item"
+    >
+      <hotel-card
+        hotel="{{item}}"
+        highlight="{{item.violationCount > 0}}"
+        bind:tap="onHotelTap"
+      />
+    </view>
+
+    <!-- 加载更多 -->
+    <view wx:if="{{hasMore}}" class="load-more">
+      <text
+        class="load-more__btn"
+        bind:tap="onLoadMore"
+      >加载更多</text>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:else class="results-empty">
+    <empty-state
+      title="未查询到公开违规记录"
+      description="此结果仅反映公开监管处罚记录，不代表酒店无风险。请尝试更换搜索关键词或城市。"
+      actionText="返回首页"
+      bind:action="onBackToHome"
+    />
+  </view>
+
+  <!-- 筛选面板（底部弹出） -->
+  <bottom-sheet visible="{{filterPanelVisible}}" bind:close="onCloseFilterPanel">
+    <view class="filter-panel">
+      <!-- 排序选项 -->
+      <view class="filter-panel__section">
+        <text class="filter-panel__title">排序方式</text>
+        <view class="filter-panel__options">
+          <view
+            wx:for="{{sortOptions}}"
+            wx:key="value"
+            class="filter-option {{activeSort === item.value ? 'filter-option--active' : ''}}"
+            bind:tap="onSelectSort"
+            data-value="{{item.value}}"
+          >
+            {{item.label}}
+            <text wx:if="{{activeSort === item.value}}" class="filter-option__check">✓</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部操作按钮 -->
+      <view class="filter-panel__actions">
+        <button class="btn-ghost btn-block" bind:tap="onResetFilter">重置</button>
+        <button class="btn-primary btn-block" bind:tap="onConfirmFilter">确认</button>
+      </view>
+    </view>
+  </bottom-sheet>
+</view>

@@ -1,0 +1,68 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 32px;
+  text-align: center;
+}
+
+/* 灰色圆形图标区域 — 64px */
+.empty-state__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #F0F0F4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.empty-state__icon-text {
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* 主标题 — 18px/600/#4A4A5A */
+.empty-state__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #4A4A5A;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
+/* 副标题 — 13px/400/#8E8E9A，最大宽度 280px */
+.empty-state__desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8E8E9A;
+  line-height: 1.6;
+  max-width: 280px;
+  margin-bottom: 24px;
+}
+
+/* 按钮区域 */
+.empty-state__action {
+  margin-top: 8px;
+}
+
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 8px 16px;
+  background: transparent;
+  color: #4A4A5A;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: none;
+  line-height: 1;
+}
+
+.btn-ghost:active {
+  background: #F0F0F4;
+}

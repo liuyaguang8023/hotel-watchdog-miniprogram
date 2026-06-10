@@ -1,0 +1,62 @@
+.violation-tags {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* 圆点指示器 */
+.tag-dot {
+  font-size: 6px;
+  margin-right: 4px;
+  line-height: 1;
+}
+
+.tag-dot-safety {
+  color: #DC2626;
+}
+
+.tag-dot-hygiene {
+  color: #EA580C;
+}
+
+.tag-dot-price {
+  color: #CA8A04;
+}
+
+/* 安全类标签 🔴 */
+.tag-safety {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+/* 卫生类标签 🟠 */
+.tag-hygiene {
+  background: #FFEDD5;
+  color: #EA580C;
+}
+
+/* 价格类标签 🟡 */
+.tag-price {
+  background: #FEF9C3;
+  color: #CA8A04;
+}
+
+/* 溢出标签 +N */
+.tag-overflow {
+  background: #F0F0F4;
+  color: #8E8E9A;
+  font-size: 11px;
+}

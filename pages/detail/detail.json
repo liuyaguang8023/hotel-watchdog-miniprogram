@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "violation-tag": "../../components/violation-tag/violation-tag"
+  },
+  "navigationBarTitleText": "酒店详情"
+}

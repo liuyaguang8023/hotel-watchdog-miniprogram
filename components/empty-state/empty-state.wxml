@@ -1,0 +1,17 @@
+<view class="empty-state">
+  <!-- 灰色圆形图标区域 -->
+  <view class="empty-state__icon">
+    <text class="empty-state__icon-text">🔍</text>
+  </view>
+
+  <!-- 主标题 -->
+  <text class="empty-state__title">{{title}}</text>
+
+  <!-- 副标题/说明文字 -->
+  <text wx:if="{{description}}" class="empty-state__desc">{{description}}</text>
+
+  <!-- 操作按钮（可选） -->
+  <view wx:if="{{actionText}}" class="empty-state__action">
+    <button class="btn-ghost" bind:tap="onAction">{{actionText}}</button>
+  </view>
+</view>
