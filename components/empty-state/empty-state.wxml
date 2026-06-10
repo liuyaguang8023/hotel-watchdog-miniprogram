@@ -5,10 +5,10 @@
   </view>
 
   <!-- 主标题 -->
-  <text class="empty-state__title">{{title}}</text>
+  <text class="empty-state__title">{{title || '未查询到相关舆情信息'}}</text>
 
   <!-- 副标题/说明文字 -->
-  <text wx:if="{{description}}" class="empty-state__desc">{{description}}</text>
+  <text wx:if="{{description}}" class="empty-state__desc">{{description || '此结果仅反映公开舆情数据，不代表酒店无风险'}}</text>
 
   <!-- 操作按钮（可选） -->
   <view wx:if="{{actionText}}" class="empty-state__action">

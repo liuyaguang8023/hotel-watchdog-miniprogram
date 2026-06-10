@@ -3,6 +3,7 @@
    ============================================ */
 
 .page {
+  position: relative;
   min-height: 100vh;
   background: var(--color-surface-page);
   display: flex;
@@ -159,12 +160,13 @@
    筛选区 — 两行排布
    ============================================ */
 .filter-area {
+  position: relative;
   padding: 12px 16px 8px;
   background: #FFFFFF;
   border-bottom: 1px solid var(--color-border-light);
 }
 
-/* 第一行：类型筛选 */
+/* 第一行：类型下拉 */
 .filter-row {
   display: flex;
   align-items: center;
@@ -172,10 +174,94 @@
   flex-wrap: wrap;
 }
 
-.filter-row--secondary {
-  margin-top: 8px;
+/* 类型下拉触发器 */
+.filter-dropdown {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  background: var(--color-gray-50);
+  border-radius: 16px;
+  gap: 6px;
 }
 
+.filter-dropdown__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-gray-700);
+  line-height: 1.4;
+}
+
+.filter-dropdown__arrow {
+  font-size: 8px;
+  line-height: 1;
+  opacity: 0.5;
+  transition: transform 0.2s ease;
+}
+
+.filter-dropdown__arrow--up {
+  transform: rotate(180deg);
+}
+
+/* 类型下拉遮罩 */
+.category-dropdown-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+}
+
+/* 类型下拉选项面板 */
+.category-dropdown-panel {
+  position: absolute;
+  top: 100px;
+  left: 16px;
+  right: 16px;
+  z-index: 51;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-elevated);
+  margin-top: 8px;
+  padding: 4px;
+}
+
+.category-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-gray-900);
+  line-height: 1.6;
+}
+
+.category-dropdown-item:active {
+  background: var(--color-gray-50);
+}
+
+.category-dropdown-item--active {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.category-dropdown-item__text {
+  flex: 1;
+}
+
+.category-dropdown-item__check {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* 地区和排序 chip（保留） */
 .filter-chip {
   display: inline-flex;
   align-items: center;

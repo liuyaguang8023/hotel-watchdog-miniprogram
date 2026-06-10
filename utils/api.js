@@ -57,10 +57,7 @@ function searchHotels(params = {}) {
   if (params.city) query.push(`city=${encodeURIComponent(params.city)}`)
   if (params.province) query.push(`city=${encodeURIComponent(params.province)}`) // 后端用 city 字段
   if (params.category && params.category !== 'all') {
-    // 按违规类型筛选 — 需要把 category 映射到 sort
-    // 后端 hotel 表有 safety_count/hygiene_count/price_count
-    // 这里用 sort 参数来排序相关的列
-    query.push(`sort=${params.category}_count&order=desc`)
+    query.push(`sentiment=${encodeURIComponent(params.category)}`)
   }
   if (params.sort === 'violation_desc') query.push('sort=violation_count&order=desc')
   if (params.sort === 'violation_asc') query.push('sort=violation_count&order=asc')
@@ -108,34 +105,33 @@ function transformHotel(h) {
 }
 
 // ========================================
-// 酒店详情 (含违规记录)
+// 酒店详情 (含舆情记录)
 // ========================================
 function getHotelDetail(id) {
   return request(`/hotels/${id}`).then(data => {
     const hotel = transformHotel(data.hotel)
-    const violations = (data.violations || []).map(v => {
-      const catLabelMap = { safety: '消防违规', hygiene: '卫生检查不合格', price: '价格欺诈' }
-      return {
-        id: v.id,
-        date: (v.penalty_date || '').slice(0, 10),
-        category: v.category,
-        tagLabel: v.title || catLabelMap[v.category] || '',
-        summary: v.description || '',
-        penaltyNo: v.penalty_no || '',
-        penaltyAgency: v.penalty_agency || '',
-        source: v.penalty_agency || '',
-        sourceUrl: v.source_url || '',
-        penaltyResult: v.penalty_result || ''
-      }
+    const sentimentLabelMap = { negative: '负面', neutral: '中性', positive: '正面' }
+    const sentiments = (data.sentiments || []).map(s => ({
+      id: s.id,
+      publishedAt: (s.published_at || '').slice(0, 10),
+      sentiment: s.sentiment,
+      sentimentLabel: sentimentLabelMap[s.sentiment] || s.sentiment,
+      title: s.title || '',
+      summary: s.summary || '',
+      source: s.source || '',
+      sourceUrl: s.source_url || '',
+      author: s.author || '',
+      influence: s.influence || 0
+    }))
+
+    // 计算舆情分类计数
+    const sentimentCounts = { negative: 0, neutral: 0, positive: 0 }
+    const sentimentTotal = sentiments.length
+    sentiments.forEach(s => {
+      if (sentimentCounts[s.sentiment] !== undefined) sentimentCounts[s.sentiment]++
     })
 
-    // 计算分类计数
-    const violationCounts = { safety: 0, hygiene: 0, price: 0 }
-    violations.forEach(v => {
-      if (violationCounts[v.category] !== undefined) violationCounts[v.category]++
-    })
-
-    return { hotel, violations, violationCounts }
+    return { hotel, sentiments, sentimentTotal, sentimentCounts }
   })
 }
 

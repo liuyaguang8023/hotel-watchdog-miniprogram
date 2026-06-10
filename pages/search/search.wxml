@@ -62,26 +62,10 @@
   </view>
 
   <!-- ============================================
-       筛选栏：违规类型 + 地区 + 排序，分行排布
+       筛选栏：地区 + 分类 + 排序 同一行
        ============================================ -->
   <view wx:if="{{!searchFocused || hotels.length > 0 || hasSearched}}" class="filter-area">
-
-    <!-- 第一行：违规类型筛选 -->
     <view class="filter-row">
-      <text
-        wx:for="{{filterCategories}}"
-        wx:key="value"
-        class="filter-chip {{activeCategory === item.value ? 'filter-chip--active' : ''}}"
-        bind:tap="onFilterCategory"
-        data-value="{{item.value}}"
-      >
-        <text wx:if="{{item.dotColor}}" class="filter-chip__dot" style="color: {{item.dotColor}}">●</text>
-        {{item.label}}
-      </text>
-    </view>
-
-    <!-- 第二行：地区 + 排序 -->
-    <view class="filter-row filter-row--secondary">
       <!-- 地区选择 -->
       <picker
         mode="region"
@@ -89,21 +73,41 @@
         bindchange="onRegionChange"
       >
         <view class="filter-chip filter-chip--action {{selectedRegion[0] ? 'filter-chip--active' : ''}}">
-          <text class="filter-chip__icon">📍</text>
           {{regionDisplay}}
           <text class="filter-chip__arrow">▼</text>
         </view>
       </picker>
 
+      <!-- 舆情类型下拉选择 -->
+      <view class="filter-dropdown" bind:tap="onToggleCategoryDropdown">
+        <text class="filter-dropdown__label">{{categoryLabel}}</text>
+        <text class="filter-dropdown__arrow {{categoryDropdownOpen ? 'filter-dropdown__arrow--up' : ''}}">▼</text>
+      </view>
+
       <!-- 排序 -->
       <view class="filter-chip filter-chip--action {{activeSort !== 'default' ? 'filter-chip--active' : ''}}" bind:tap="onToggleSortPanel">
-        <text class="filter-chip__icon">📊</text>
         {{sortLabel}}
         <text class="filter-chip__arrow">▼</text>
       </view>
 
       <!-- 当前筛选提示 -->
       <text wx:if="{{activeCategory !== 'all' || selectedRegion[0]}}" class="filter-clear" bind:tap="onResetFilter">重置筛选</text>
+    </view>
+
+  </view>
+
+  <!-- 类型下拉选项面板（在 filter-area 外部，避免撑开布局） -->
+  <view wx:if="{{categoryDropdownOpen}}" class="category-dropdown-mask" bind:tap="onToggleCategoryDropdown" catchtouchmove="true"></view>
+  <view wx:if="{{categoryDropdownOpen}}" class="category-dropdown-panel">
+    <view
+      wx:for="{{filterCategories}}"
+      wx:key="value"
+      class="category-dropdown-item {{activeCategory === item.value ? 'category-dropdown-item--active' : ''}}"
+      bind:tap="onSelectCategory"
+      data-value="{{item.value}}"
+    >
+      <text class="category-dropdown-item__text">{{item.label}}</text>
+      <text wx:if="{{activeCategory === item.value}}" class="category-dropdown-item__check">✓</text>
     </view>
   </view>
 
@@ -124,7 +128,7 @@
       <text class="results-summary__text">
         找到 <text class="results-summary__num">{{totalCount}}</text> 家酒店
       </text>
-      <text wx:if="{{keyword}}" class="results-summary__keyword">「{{keyword}}」</text>
+      <text wx:if="{{keyword}}" class="results-summary__keyword">含「{{keyword}}」相关舆情</text>
     </view>
 
     <!-- 酒店卡片列表 -->
@@ -156,8 +160,8 @@
        ============================================ -->
   <view wx:elif="{{hasSearched && !loading}}" class="results-empty">
     <view class="empty-icon">🔍</view>
-    <text class="empty-title">未查询到公开违规记录</text>
-    <text class="empty-desc">此结果仅反映公开监管处罚记录，不代表酒店无风险。请尝试更换搜索关键词或筛选条件。</text>
+    <text class="empty-title">未查询到相关舆情信息</text>
+    <text class="empty-desc">此结果仅反映公开舆情数据，不代表酒店无风险。请尝试更换搜索关键词或筛选条件。</text>
   </view>
 
   <!-- ============================================

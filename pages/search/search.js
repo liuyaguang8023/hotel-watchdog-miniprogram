@@ -16,21 +16,23 @@ Page({
     hasMore: false,
     page: 1,
 
-    // 违规类型筛选
+    // 舆情类型筛选
     filterCategories: [
       { label: '全部', value: 'all' },
-      { label: '安全类', value: 'safety', dotColor: '#DC2626' },
-      { label: '卫生类', value: 'hygiene', dotColor: '#EA580C' },
-      { label: '价格类', value: 'price', dotColor: '#CA8A04' }
+      { label: '负面舆情', value: 'negative', dotColor: '#DC2626' },
+      { label: '中性舆情', value: 'neutral', dotColor: '#EA580C' },
+      { label: '正面舆情', value: 'positive', dotColor: '#16A34A' }
     ],
     activeCategory: 'all',
+    categoryLabel: '类型',
+    categoryDropdownOpen: false,
 
     // 排序
     sortOptions: [
       { label: '综合排序', value: 'default' },
-      { label: '违规次数最多', value: 'violation_desc' },
-      { label: '违规次数最少', value: 'violation_asc' },
-      { label: '最近处罚优先', value: 'recent' }
+      { label: '舆情热度最高', value: 'influence_desc' },
+      { label: '舆情热度最低', value: 'influence_asc' },
+      { label: '最近发布优先', value: 'recent' }
     ],
     activeSort: 'default',
     sortLabel: '排序',
@@ -67,6 +69,7 @@ Page({
     if (district) region.push(district)
 
     const regionDisplay = region.length > 0 ? region.join(' ') : '全国'
+    const displayCategoryLabel = categoryLabel || this.data.categoryLabel
 
     this.setData({
       keyword,
@@ -74,6 +77,7 @@ Page({
       selectedRegion: region,
       regionDisplay,
       activeCategory: category,
+      categoryLabel: displayCategoryLabel,
       // 如果有关键词或筛选条件，自动聚焦到输入框方便修改
       autoFocus: !!keyword
     })
@@ -158,11 +162,18 @@ Page({
   // 筛选
   // ========================================
 
-  // 违规类型筛选
-  onFilterCategory(e) {
+  // 舆情类型下拉
+  onToggleCategoryDropdown() {
+    this.setData({ categoryDropdownOpen: !this.data.categoryDropdownOpen })
+  },
+
+  onSelectCategory(e) {
     const value = e.currentTarget.dataset.value
+    const item = this.data.filterCategories.find(c => c.value === value)
     this.setData({
       activeCategory: value,
+      categoryLabel: item ? item.label : '类型',
+      categoryDropdownOpen: false,
       page: 1,
       hotels: []
     })
@@ -213,6 +224,8 @@ Page({
   onResetFilter() {
     this.setData({
       activeCategory: 'all',
+      categoryLabel: '类型',
+      categoryDropdownOpen: false,
       activeSort: 'default',
       sortLabel: '排序',
       selectedRegion: [],

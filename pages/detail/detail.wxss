@@ -1,12 +1,12 @@
 .page {
   min-height: 100vh;
   background: #F7F7FA;
-  padding-bottom: 96px; /* 底部操作栏高度 + 安全区 */
+  padding-bottom: 96px;
 }
 
-/* ========================================
- * 酒店信息卡片 — 白色/14px圆角/20px内边距
- * ======================================== */
+/* ============================================
+ * 酒店信息卡片
+ * ============================================ */
 .hotel-info-card {
   margin: 16px;
   background: #FFFFFF;
@@ -59,10 +59,10 @@
   line-height: 1.6;
 }
 
-/* ========================================
- * 违规概览区
- * ======================================== */
-.violation-overview {
+/* ============================================
+ * 舆情概览区
+ * ============================================ */
+.sentiment-overview {
   padding: 8px 16px 0;
 }
 
@@ -93,17 +93,9 @@
   box-shadow: 0 1px 3px rgba(26, 26, 46, 0.06);
 }
 
-.overview-card--safety {
-  border-top: 3px solid #DC2626;
-}
-
-.overview-card--hygiene {
-  border-top: 3px solid #EA580C;
-}
-
-.overview-card--price {
-  border-top: 3px solid #CA8A04;
-}
+.overview-card--negative { border-top: 3px solid #DC2626; }
+.overview-card--neutral { border-top: 3px solid #D97706; }
+.overview-card--positive { border-top: 3px solid #16A34A; }
 
 .overview-card__count {
   font-size: 28px;
@@ -113,17 +105,9 @@
   margin-bottom: 4px;
 }
 
-.overview-card--safety .overview-card__count {
-  color: #DC2626;
-}
-
-.overview-card--hygiene .overview-card__count {
-  color: #EA580C;
-}
-
-.overview-card--price .overview-card__count {
-  color: #CA8A04;
-}
+.overview-card--negative .overview-card__count { color: #DC2626; }
+.overview-card--neutral .overview-card__count { color: #D97706; }
+.overview-card--positive .overview-card__count { color: #16A34A; }
 
 .overview-card__label {
   font-size: 13px;
@@ -132,9 +116,9 @@
   line-height: 1.4;
 }
 
-/* ========================================
- * 违规记录时间线
- * ======================================== */
+/* ============================================
+ * 舆情记录时间线
+ * ============================================ */
 .timeline-section {
   padding: 24px 16px 0;
 }
@@ -167,17 +151,9 @@
   margin-top: 4px;
 }
 
-.timeline-node__dot--safety {
-  background: #DC2626;
-}
-
-.timeline-node__dot--hygiene {
-  background: #EA580C;
-}
-
-.timeline-node__dot--price {
-  background: #CA8A04;
-}
+.timeline-node__dot--negative { background: #DC2626; }
+.timeline-node__dot--neutral { background: #D97706; }
+.timeline-node__dot--positive { background: #16A34A; }
 
 .timeline-node__line {
   width: 1px;
@@ -221,22 +197,11 @@
   white-space: nowrap;
 }
 
-.tag-safety {
-  background: #FEE2E2;
-  color: #DC2626;
-}
+.tag-negative { background: #FEE2E2; color: #DC2626; }
+.tag-neutral { background: #FEF9C3; color: #CA8A04; }
+.tag-positive { background: #DCFCE7; color: #16A34A; }
 
-.tag-hygiene {
-  background: #FFEDD5;
-  color: #EA580C;
-}
-
-.tag-price {
-  background: #FEF9C3;
-  color: #CA8A04;
-}
-
-/* 处罚摘要 — 15px/400/1.6 */
+/* 舆情摘要 */
 .timeline-summary {
   display: block;
   font-size: 15px;
@@ -246,15 +211,25 @@
   margin-bottom: 6px;
 }
 
-/* 处罚文号 */
-.timeline-penalty-no {
-  display: block;
-  font-size: 13px;
+/* 元信息 */
+.timeline-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.timeline-meta__text {
+  font-size: 12px;
   font-weight: 400;
   color: #8E8E9A;
-  line-height: 1.4;
-  margin-bottom: 4px;
-  font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  line-height: 1.5;
+}
+
+.timeline-meta__num {
+  font-weight: 600;
+  color: #4A4A5A;
 }
 
 /* 来源信息 */
@@ -264,38 +239,89 @@
   align-items: center;
   gap: 2px;
   margin-top: 4px;
+  padding: 6px 10px;
+  background: var(--color-gray-50);
+  border-radius: 6px;
 }
 
 .timeline-source__label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   color: #8E8E9A;
-  line-height: 1.4;
+  line-height: 1.5;
+  flex-shrink: 0;
 }
 
 .timeline-source__link {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   color: #2563EB;
-  line-height: 1.4;
+  line-height: 1.5;
   padding: 4px 0;
 }
 
-/* 无违规记录 */
+.timeline-source__link--disabled {
+  color: #8E8E9A;
+  pointer-events: none;
+}
+
+/* 空状态 */
 .timeline-empty {
   padding: 32px 0;
 }
 
-/* ========================================
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.empty-state__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #F0F0F4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.empty-state__icon-text {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.empty-state__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #4A4A5A;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
+.empty-state__desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8E8E9A;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  max-width: 280px;
+}
+
+/* ============================================
  * 底部占位
- * ======================================== */
+ * ============================================ */
 .bottom-placeholder {
   height: 96px;
 }
 
-/* ========================================
+/* ============================================
  * 底部固定操作栏
- * ======================================== */
+ * ============================================ */
 .bottom-bar {
   position: fixed;
   bottom: 0;
@@ -324,7 +350,7 @@
   font-weight: 600;
   border-radius: 12px;
   border: none;
-  line-height: 1;
+  line-height: 1.6;
 }
 
 .bottom-bar .btn-primary:active {
@@ -344,7 +370,7 @@
   font-weight: 600;
   border-radius: 12px;
   border: 1.5px solid #2563EB;
-  line-height: 1;
+  line-height: 1.6;
 }
 
 .bottom-bar .btn-secondary:active {

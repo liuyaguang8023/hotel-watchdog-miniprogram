@@ -21,11 +21,11 @@ App({
       { name: '丽江', id: 'lijiang' },
       { name: '厦门', id: 'xiamen' }
     ],
-    // 违规类型映射
-    violationCategories: {
-      safety: { label: '安全类', color: 'safety' },
-      hygiene: { label: '卫生类', color: 'hygiene' },
-      price: { label: '价格类', color: 'price' }
+    // 舆情类型映射
+    sentimentCategories: {
+      negative: { label: '负面舆情', color: 'negative' },
+      neutral: { label: '中性舆情', color: 'neutral' },
+      positive: { label: '正面舆情', color: 'positive' }
     }
   }
 })

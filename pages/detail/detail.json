@@ -1,6 +1,6 @@
 {
-  "usingComponents": {
-    "violation-tag": "../../components/violation-tag/violation-tag"
-  },
-  "navigationBarTitleText": "酒店详情"
+  "usingComponents": {},
+  "navigationBarTitleText": "舆情详情",
+  "navigationBarBackgroundColor": "#1A365D",
+  "navigationBarTextStyle": "white"
 }

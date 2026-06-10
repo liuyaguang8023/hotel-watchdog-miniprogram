@@ -361,6 +361,7 @@
    ============================================ */
 .hot-section {
   padding: 0 16px;
+  margin-top: 16px;
 }
 
 /* Hot Title — subtitle: 16px/600/1.4 */

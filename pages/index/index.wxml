@@ -8,7 +8,7 @@
         <input
           class="search-input"
           type="text"
-          placeholder="输入酒店名称，如：汉庭、全季、亚朵"
+          placeholder="输入酒店名称，查看舆情信息"
           placeholder-class="search-placeholder"
           value="{{searchKeyword}}"
           focus="{{searchFocused}}"
@@ -64,22 +64,6 @@
     </view>
   </view>
 
-  <!-- Quick Categories — 快捷分类 4 列 -->
-  <view class="categories">
-    <view
-      wx:for="{{categoryItems}}"
-      wx:key="type"
-      class="category-item"
-      bind:tap="onTapCategory"
-      data-type="{{item.type}}"
-    >
-      <view class="category-icon cat-{{item.type}}">
-        <text class="category-icon-text">{{item.icon}}</text>
-      </view>
-      <text class="category-label">{{item.label}}</text>
-    </view>
-  </view>
-
   <!-- Hot Searches — 热门搜索 -->
   <view class="hot-section">
     <view class="hot-title">
@@ -95,7 +79,7 @@
       >
         <view class="hot-rank rank-{{item.rank <= 3 ? item.rank : 'other'}}">{{item.rank}}</view>
         <text class="hot-name">{{item.name}}</text>
-        <text class="hot-badge">{{item.violationCount}}条违规</text>
+        <text class="hot-badge">{{item.violationCount}}条舆情</text>
       </view>
     </view>
   </view>
@@ -103,7 +87,7 @@
   <!-- Footer — 底部信息 -->
   <view class="footer">
     <text class="footer-text">
-      数据来源：国家企业信用信息公示系统、各地市场监管局、\n消防/卫健委等政府公开行政处罚文书
+      数据来源：微博、小红书、抖音、新闻媒体、点评网站等公开舆情平台
     </text>
     <text class="footer-link" bind:tap="onTapDisclaimer">关于数据来源 & 免责声明</text>
   </view>
