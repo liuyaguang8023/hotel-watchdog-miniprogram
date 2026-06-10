@@ -28,7 +28,7 @@
   <!-- ============================================
        搜索建议（输入框聚焦且无结果时展示）
        ============================================ -->
-  <view wx:if="{{searchFocused && !loading && hotels.length === 0 && !hasSearched}}" class="search-suggestions">
+  <view wx:if="{{!loading && sentiments.length === 0 && !hasSearched}}" class="search-suggestions">
     <!-- 历史搜索 -->
     <view wx:if="{{recentSearches.length > 0}}" class="suggest-section">
       <view class="suggest-section__header">
@@ -64,7 +64,7 @@
   <!-- ============================================
        筛选栏：地区 + 分类 + 排序 同一行
        ============================================ -->
-  <view wx:if="{{!searchFocused || hotels.length > 0 || hasSearched}}" class="filter-area">
+  <view wx:if="{{sentiments.length > 0 || hasSearched}}" class="filter-area">
     <view class="filter-row">
       <!-- 地区选择 -->
       <picker
@@ -122,26 +122,37 @@
   <!-- ============================================
        搜索结果列表
        ============================================ -->
-  <view wx:elif="{{hotels.length > 0}}" class="results-list">
+  <view wx:elif="{{sentiments.length > 0}}" class="results-list">
     <!-- 结果摘要 -->
     <view class="results-summary">
       <text class="results-summary__text">
-        找到 <text class="results-summary__num">{{totalCount}}</text> 家酒店
+        找到 <text class="results-summary__num">{{totalCount}}</text> 条记录
       </text>
-      <text wx:if="{{keyword}}" class="results-summary__keyword">含「{{keyword}}」相关舆情</text>
+      <text wx:if="{{keyword}}" class="results-summary__keyword">含「{{keyword}}」相关记录</text>
     </view>
 
-    <!-- 酒店卡片列表 -->
-    <view
-      wx:for="{{hotels}}"
-      wx:key="id"
-      class="results-item"
-    >
-      <hotel-card
-        hotel="{{item}}"
-        highlight="{{item.violationCount > 0}}"
-        bind:tap="onHotelTap"
-      />
+    <!-- 舆情列表 — Apple Grouped List -->
+    <view class="grouped-list">
+      <view
+        wx:for="{{sentiments}}"
+        wx:key="id"
+        class="list-item {{item.type === 'safety' ? 'list-item--safety' : ''}}"
+        bind:tap="onTapSentiment"
+        data-id="{{item.id}}"
+        data-hotel-id="{{item.hotelId}}"
+      >
+        <view class="list-item__header">
+          <view class="list-item__dot list-item__dot--{{item.type}}"></view>
+          <text class="list-item__hotel">{{item.hotelName}}</text>
+          <text class="list-item__type {{item.type === 'safety' ? 'list-item__type--safety' : ''}}">{{item.tagLabel}}</text>
+        </view>
+        <text class="list-item__desc">{{item.summary}}</text>
+        <view class="list-item__footer">
+          <text class="list-item__source">{{item.source}}</text>
+          <text class="list-item__time">{{item.timeAgo}}</text>
+          <text class="list-item__chevron">›</text>
+        </view>
+      </view>
     </view>
 
     <!-- 加载更多 -->
