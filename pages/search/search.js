@@ -1,3 +1,5 @@
+const api = require('../../utils/api')
+
 Page({
   data: {
     keyword: '',
@@ -150,64 +152,45 @@ Page({
     wx.navigateBack()
   },
 
-  // 搜索请求（模拟数据）
+  // 搜索请求
   _performSearch(append = false) {
     this.setData({ loading: true })
 
-    // 模拟网络请求延迟
-    setTimeout(() => {
-      const mockHotels = this._getMockData()
+    const params = {
+      keyword: this.data.keyword,
+      page: this.data.page,
+      category: this.data.activeCategory
+    }
 
-      this.setData({
-        loading: false,
-        hotels: append
-          ? [...this.data.hotels, ...mockHotels]
-          : mockHotels,
-        totalCount: mockHotels.length > 0 ? (append ? this.data.totalCount + mockHotels.length : mockHotels.length + 5) : 0,
-        hasMore: mockHotels.length >= 10,
-        violationFilter: this.data.activeCategory !== 'all'
-          ? this.data.filterCategories.find(c => c.value === this.data.activeCategory)?.label
-          : ''
+    // 地区参数
+    if (this.data.selectedRegion.length > 0) {
+      params.city = this.data.selectedRegion[1] || this.data.selectedRegion[0]
+      params.province = this.data.selectedRegion[0]
+    }
+
+    // 排序映射
+    if (this.data.activeSort !== 'default') {
+      params.sort = this.data.activeSort
+    }
+
+    api.searchHotels(params)
+      .then(data => {
+        this.setData({
+          loading: false,
+          hotels: append
+            ? [...this.data.hotels, ...data.hotels]
+            : data.hotels,
+          totalCount: data.total,
+          hasMore: data.hasMore,
+          violationFilter: this.data.activeCategory !== 'all'
+            ? this.data.filterCategories.find(c => c.value === this.data.activeCategory)?.label
+            : ''
+        })
       })
-    }, 600)
+      .catch(err => {
+        console.error('搜索失败:', err)
+        this.setData({ loading: false })
+        wx.showToast({ title: err.message || '搜索失败，请重试', icon: 'none' })
+      })
   },
-
-  // 模拟酒店数据
-  _getMockData() {
-    return [
-      {
-        id: '1',
-        name: '如家酒店（北京王府井店）',
-        address: '北京市东城区王府井大街218号',
-        brand: '如家酒店集团',
-        violationCount: 3,
-        tags: [
-          { type: 'safety', label: '消防违规', category: 'safety' },
-          { type: 'hygiene', label: '卫生不合格', category: 'hygiene' },
-          { type: 'price', label: '价格欺诈', category: 'price' }
-        ],
-        source: '北京市卫健委'
-      },
-      {
-        id: '2',
-        name: '七天连锁酒店（上海外滩店）',
-        address: '上海市黄浦区中山东一路18号',
-        brand: '七天酒店集团',
-        violationCount: 1,
-        tags: [
-          { type: 'hygiene', label: '卫生检查不合格', category: 'hygiene' }
-        ],
-        source: '上海市市场监管局'
-      },
-      {
-        id: '3',
-        name: '锦江之星（广州天河店）',
-        address: '广州市天河区天河路228号',
-        brand: '锦江国际集团',
-        violationCount: 0,
-        tags: [],
-        source: ''
-      }
-    ]
-  }
 })
