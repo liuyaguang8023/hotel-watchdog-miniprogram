@@ -28,7 +28,7 @@
   <!-- ============================================
        搜索建议（输入框聚焦且无结果时展示）
        ============================================ -->
-  <view wx:if="{{!loading && sentiments.length === 0 && !hasSearched}}" class="search-suggestions">
+  <view wx:if="{{!loading && hotels.length === 0 && !hasSearched}}" class="search-suggestions">
     <!-- 历史搜索 -->
     <view wx:if="{{recentSearches.length > 0}}" class="suggest-section">
       <view class="suggest-section__header">
@@ -64,7 +64,7 @@
   <!-- ============================================
        筛选栏：地区 + 分类 + 排序 同一行
        ============================================ -->
-  <view wx:if="{{sentiments.length > 0 || hasSearched}}" class="filter-area">
+  <view wx:if="{{hotels.length > 0 || hasSearched}}" class="filter-area">
     <view class="filter-row">
       <!-- 地区选择 -->
       <picker
@@ -122,7 +122,7 @@
   <!-- ============================================
        搜索结果列表
        ============================================ -->
-  <view wx:elif="{{sentiments.length > 0}}" class="results-list">
+  <view wx:elif="{{hotels.length > 0}}" class="results-list">
     <!-- 结果摘要 -->
     <view class="results-summary">
       <text class="results-summary__text">
@@ -134,7 +134,7 @@
     <!-- 舆情列表 — Apple Grouped List -->
     <view class="grouped-list">
       <view
-        wx:for="{{sentiments}}"
+        wx:for="{{hotels}}"
         wx:key="id"
         class="list-item {{item.type === 'safety' ? 'list-item--safety' : ''}}"
         bind:tap="onTapSentiment"

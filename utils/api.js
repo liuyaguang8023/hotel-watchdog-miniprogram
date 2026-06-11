@@ -90,8 +90,8 @@ function searchHotels(params) {
     sort: params.sort || 'default',
     page: params.page || 1,
     page_size: 15,
-    lat: params.lat || '',
-    lng: params.lng || ''
+    lat: params.lat != null ? params.lat : '',
+    lng: params.lng != null ? params.lng : ''
   }
   return request('/api/v1/miniapp/hotels/search' + buildQuery(query))
 }
