@@ -1,8 +1,9 @@
 <view class="page">
-  <!-- 搜索栏 (始终可见) -->
+  <!-- 搜索栏 -->
   <view class="search-header">
     <view class="brand-row">
-      <text class="brand-name">酒店·舆情</text>
+      <text class="brand-name">舆情监控</text>
+      <text class="brand-sub">酒店风险早知道</text>
     </view>
     <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
       <view wx:if="{{currentCity}}" class="search-location" bind:tap="onOpenCitySelector">
@@ -34,16 +35,22 @@
 
   <!-- 首页状态：未搜索时展示快捷入口 -->
   <view wx:if="{{!hasSearched}}" class="home-content">
-    <!-- 情感筛选条 -->
-    <scroll-view class="filter-chips" scroll-x enhanced show-scrollbar="{{false}}">
-      <view
-        wx:for="{{filterCategories}}"
-        wx:key="value"
-        class="chip chip--{{item.value}} {{activeCategory === item.value ? 'chip--active' : ''}}"
-        bind:tap="onSelectCategory"
-        data-value="{{item.value}}"
-      >{{item.label}}</view>
-    </scroll-view>
+    <!-- 风险类型筛选 -->
+    <view class="quick-section">
+      <view class="section-label">
+        <view class="label-dot label-dot--risk"></view>
+        <text>风险类型</text>
+      </view>
+      <view class="risk-chips">
+        <text
+          wx:for="{{filterCategories}}"
+          wx:key="value"
+          class="risk-chip risk-chip--{{item.value}} {{activeCategory === item.value ? 'risk-chip--active' : ''}}"
+          bind:tap="onSelectCategory"
+          data-value="{{item.value}}"
+        >{{item.label}}</text>
+      </view>
+    </view>
 
     <!-- 热门品牌 -->
     <view class="quick-section">
@@ -100,9 +107,20 @@
 
   <!-- 搜索结果状态 -->
   <view wx:else class="search-content">
+    <!-- 风险类型筛选条（搜索后可切换） -->
+    <scroll-view class="filter-chips" scroll-x enhanced show-scrollbar="{{false}}">
+      <view
+        wx:for="{{filterCategories}}"
+        wx:key="value"
+        class="chip chip--{{item.value}} {{activeCategory === item.value ? 'chip--active' : ''}}"
+        bind:tap="onSelectCategory"
+        data-value="{{item.value}}"
+      >{{item.label}}</view>
+    </scroll-view>
+
     <!-- 结果摘要 + 排序 -->
     <view class="result-meta">
-      <text class="result-count">共 <text class="result-count--strong">{{totalCount}}</text> 条结果</text>
+      <text class="result-count">共 <text class="result-count--strong">{{totalCount}}</text> 条风险舆情</text>
       <view class="sort-btn" bind:tap="onToggleSort">
         <text>{{sortLabel}}</text>
         <view class="sort-arrow"></view>
@@ -126,7 +144,10 @@
         <view class="card-body">
           <view class="card-header">
             <text class="card-name">{{item.name}}</text>
-            <text class="card-count">{{item.sentiment_count || 0}}条舆情</text>
+            <view class="card-risk-badge">
+              <text class="card-risk-num">{{item.sentiment_count || 0}}</text>
+              <text class="card-risk-label">条风险</text>
+            </view>
           </view>
           <view class="card-meta">
             <text class="card-city">{{item.city || '——'}}</text>
@@ -145,7 +166,6 @@
         <view class="card-arrow">›</view>
       </view>
 
-      <!-- 加载更多 -->
       <view wx:if="{{loading}}" class="load-state">
         <text class="loading-text">加载更多...</text>
       </view>
@@ -153,7 +173,7 @@
         <text>加载更多</text>
       </view>
       <view wx:else class="load-end">
-        <text>— 已展示全部结果 —</text>
+        <text>已展示全部结果</text>
       </view>
     </view>
 

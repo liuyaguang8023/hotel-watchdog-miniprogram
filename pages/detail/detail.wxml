@@ -14,7 +14,8 @@
         <text class="header-address__text">{{hotel.address}}</text>
       </view>
 
-      <!-- 舆情统计条 -->
+      <!-- 风险概览 -->
+      <text class="risk-overview-label">风险概览</text>
       <view class="stats-bar">
         <view class="stats-item">
           <view class="stats-item__bar stats-item__bar--negative" style="width: {{stats.total > 0 ? stats.negative / stats.total * 100 : 0}}%;"></view>

@@ -2,7 +2,7 @@
   "usingComponents": {
     "bottom-sheet": "../../components/bottom-sheet/bottom-sheet"
   },
-  "navigationBarTitleText": "住了么",
-  "navigationBarBackgroundColor": "#FFFFFF",
-  "navigationBarTextStyle": "black"
+  "navigationBarTitleText": "舆情监控",
+  "navigationBarBackgroundColor": "#1D1D1F",
+  "navigationBarTextStyle": "white"
 }

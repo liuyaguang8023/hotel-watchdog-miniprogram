@@ -25,14 +25,14 @@ Page({
     hotCities: [],
     recentSearches: [],
 
-    // 情感筛选（首页快捷入口，也用于搜索）
+    // 风险类型筛选
     filterCategories: [
-      { label: '全部', value: 'all' },
-      { label: '负面', value: 'negative' },
-      { label: '中性', value: 'neutral' },
-      { label: '正面', value: 'positive' }
+      { label: '安全', value: 'safety' },
+      { label: '卫生', value: 'hygiene' },
+      { label: '价格', value: 'price' },
+      { label: '服务', value: 'service' }
     ],
-    activeCategory: 'all',
+    activeCategory: '',
 
     // 城市快捷搜索
     searchCity: '',
@@ -46,18 +46,16 @@ Page({
 
     // 排序
     sortOptions: [
-      { label: '综合排序', value: 'default' },
       { label: '热度最高', value: 'influence_desc' },
-      { label: '热度最低', value: 'influence_asc' },
-      { label: '最近发布', value: 'recent' }
+      { label: '最近发布', value: 'recent' },
+      { label: '热度最低', value: 'influence_asc' }
     ],
-    activeSort: 'default',
-    sortLabel: '综合排序',
+    activeSort: 'influence_desc',
+    sortLabel: '热度最高',
     sortPanelVisible: false,
   },
 
   onLoad() {
-    // 同步 globalData 中的位置信息
     var loc = app.globalData.currentLocation
     var city = app.globalData.currentCity || ''
     this.setData({
@@ -72,13 +70,11 @@ Page({
   },
 
   onShow() {
-    // 每次显示时刷新最近搜索
     var recent = wx.getStorageSync('recentSearches') || []
     if (recent.length !== this.data.recentSearches.length ||
         recent.some(function (v, i) { return v !== this.data.recentSearches[i] }.bind(this))) {
       this.setData({ recentSearches: recent })
     }
-    // 同步可能已在其他页面更新的位置
     var loc = app.globalData.currentLocation
     var city = app.globalData.currentCity || ''
     if (city !== this.data.currentCity ||
@@ -238,17 +234,18 @@ Page({
       resultList: [],
       totalCount: 0,
       inputFocus: true,
-      activeCategory: 'all'
+      activeCategory: ''
     })
   },
 
   // ========================================
-  // 情感筛选
+  // 风险类型筛选
   // ========================================
   onSelectCategory(e) {
     var value = e.currentTarget.dataset.value
+    var newValue = (this.data.activeCategory === value) ? '' : value
     this.setData({
-      activeCategory: value,
+      activeCategory: newValue,
       hasSearched: true,
       page: 1,
       resultList: [],
@@ -357,14 +354,15 @@ Page({
 
     var params = {
       keyword: this.data.searchKeyword,
-      page: this.data.page
+      page: this.data.page,
+      category: 'negative'
     }
 
     if (this.data.searchCity) {
       params.city = this.data.searchCity
     }
 
-    if (this.data.activeCategory && this.data.activeCategory !== 'all') {
+    if (this.data.activeCategory) {
       params.category = this.data.activeCategory
     }
 
@@ -372,7 +370,6 @@ Page({
       params.sort = this.data.activeSort
     }
 
-    // 传入定位坐标
     if (this.data.currentLocation && this.data.currentLocation.lat != null) {
       params.lat = this.data.currentLocation.lat
       params.lng = this.data.currentLocation.lng
@@ -398,7 +395,7 @@ Page({
   },
 
   _transformResultItems(hotels) {
-    var tagClassMap = { '安全': 'tag-safety', '卫生': 'tag-hygiene', '价格': 'tag-price', '正面': 'tag-positive' }
+    var tagClassMap = { '安全': 'tag-safety', '卫生': 'tag-hygiene', '价格': 'tag-price', '服务': 'tag-service', '正面': 'tag-positive' }
     var self = this
     return (hotels || []).map(function (hotel) {
       var item = {
@@ -413,7 +410,6 @@ Page({
         distance: null,
         distanceText: ''
       }
-      // 设置距离：优先使用后端返回值，其次客户端计算
       if (hotel.distance != null) {
         item.distance = hotel.distance
         item.distanceText = location.formatDistance(hotel.distance)

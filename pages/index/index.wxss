@@ -1,67 +1,77 @@
 /* ============================================
-   首页 — 纯搜索风格
+   首页 — 舆情风险监控风格
    ============================================ */
 
 .page {
   min-height: 100vh;
-  background: var(--color-surface-page);
+  background: #F8F8FA;
 }
 
 /* ============================================
-   搜索栏（始终可见）
+   搜索栏
    ============================================ */
 .search-header {
   padding: 20px 16px 0;
-  background: var(--color-surface);
+  background: #1D1D1F;
 }
 
 .brand-row {
-  margin-bottom: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .brand-name {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: 0.5px;
+  color: #FFFFFF;
+  letter-spacing: 1px;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 400;
 }
 
 .search-box {
   display: flex;
   align-items: center;
   height: 44px;
-  background: var(--color-surface-page);
-  border: 1px solid var(--color-border);
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.15);
   border-radius: 22px;
   padding: 0 14px;
   gap: 8px;
   transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 12px;
   flex: 1;
   min-width: 0;
 }
 
 .search-box--focused {
-  border-color: var(--color-accent);
-  background: var(--color-surface);
+  border-color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.18);
 }
 
 .search-input {
   flex: 1;
   font-size: 15px;
-  color: var(--color-text-primary);
+  color: #FFFFFF;
   line-height: 1.4;
   min-width: 0;
 }
 
 .search-clear {
   font-size: 14px;
-  color: var(--color-text-tertiary);
+  color: rgba(255,255,255,0.5);
   padding: 4px;
   flex-shrink: 0;
 }
 
 /* ============================================
-   搜索框内位置标签 + 竖线分隔
+   搜索框内位置标签
    ============================================ */
 .search-location {
   display: inline-flex;
@@ -69,13 +79,13 @@
   gap: 4px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-accent);
+  color: rgba(255,255,255,0.85);
   flex-shrink: 0;
   white-space: nowrap;
 }
 
 .search-location--empty {
-  color: var(--color-text-tertiary);
+  color: rgba(255,255,255,0.4);
   font-weight: 400;
 }
 
@@ -87,48 +97,17 @@
 .search-divider {
   width: 1px;
   height: 18px;
-  background: var(--color-border);
+  background: rgba(255,255,255,0.2);
   flex-shrink: 0;
   margin: 0 2px;
 }
-
-/* ============================================
-   情感筛选条
-   ============================================ */
-.filter-chips {
-  white-space: nowrap;
-  padding: 12px 16px;
-  background: var(--color-surface);
-}
-
-.chip {
-  display: inline-block;
-  padding: 6px 16px;
-  border-radius: 18px;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-page);
-  margin-right: 8px;
-  transition: all 0.15s;
-}
-
-.chip--active {
-  color: #fff;
-  font-weight: 500;
-}
-
-.chip--all { background: var(--color-accent-light); color: var(--color-accent); font-weight: 500; }
-.chip--all.chip--active { background: var(--color-accent); color: #fff; }
-.chip--negative.chip--active { background: var(--color-safety); }
-.chip--neutral.chip--active  { background: var(--color-price); }
-.chip--positive.chip--active { background: var(--color-positive); }
 
 /* ============================================
    首页内容区
    ============================================ */
 .home-content {
   padding-bottom: 24px;
+  background: #F8F8FA;
 }
 
 /* 快捷入口区 */
@@ -145,7 +124,7 @@
 
 .section-label text {
   font-size: 13px;
-  color: var(--color-text-hint, #AEAEB2);
+  color: #8E8E93;
 }
 
 .label-dot {
@@ -153,6 +132,10 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-accent);
+}
+
+.label-dot--risk {
+  background: var(--color-safety);
 }
 
 .label-dot--city {
@@ -191,13 +174,13 @@
 }
 
 .quick-tag--brand {
-  background: var(--color-accent-light, #E8F4FD);
+  background: var(--color-accent-light);
   color: var(--color-accent);
   border-color: transparent;
 }
 
 .quick-tag--city {
-  background: var(--color-hygiene-light, #FFF7ED);
+  background: var(--color-hygiene-light);
   color: var(--color-hygiene);
   border-color: transparent;
 }
@@ -207,21 +190,85 @@
   color: var(--color-text-secondary);
 }
 
+/* 风险类型筛选 chips（首页） */
+.risk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.risk-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  transition: all 0.15s;
+}
+
+.risk-chip--safety.risk-chip--active {
+  background: var(--color-safety);
+  color: #fff;
+}
+
+.risk-chip--hygiene.risk-chip--active {
+  background: var(--color-hygiene);
+  color: #fff;
+}
+
+.risk-chip--price.risk-chip--active {
+  background: var(--color-price);
+  color: #fff;
+}
+
+.risk-chip--service.risk-chip--active {
+  background: #7C3AED;
+  color: #fff;
+}
+
 /* ============================================
    搜索结果区
    ============================================ */
 .search-content {
+  background: #F8F8FA;
   padding-bottom: 32px;
 }
+
+/* 筛选条（搜索后） */
+.filter-chips {
+  white-space: nowrap;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border-bottom: 0.5px solid var(--color-border-light);
+}
+
+.chip {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-page);
+  margin-right: 8px;
+  transition: all 0.15s;
+}
+
+.chip--safety.chip--active { background: var(--color-safety); color: #fff; }
+.chip--hygiene.chip--active { background: var(--color-hygiene); color: #fff; }
+.chip--price.chip--active { background: var(--color-price); color: #fff; }
+.chip--service.chip--active { background: #7C3AED; color: #fff; }
 
 /* 结果摘要 */
 .result-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
+  padding: 10px 16px;
   background: var(--color-surface);
-  border-bottom: 0.5px solid var(--color-border-light);
 }
 
 .result-count {
@@ -230,7 +277,7 @@
 }
 
 .result-count--strong {
-  color: var(--color-text-primary);
+  color: var(--color-safety);
   font-weight: 600;
 }
 
@@ -266,6 +313,7 @@
   padding: 14px 16px;
   box-shadow: var(--shadow-card);
   transition: transform 0.1s;
+  border-left: 3px solid transparent;
 }
 
 .result-card:active {
@@ -295,14 +343,28 @@
   white-space: nowrap;
 }
 
-.card-count {
+.card-risk-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   flex-shrink: 0;
   margin-left: 8px;
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  background: var(--color-surface-page);
-  padding: 2px 8px;
-  border-radius: 10px;
+  padding: 4px 10px;
+  background: #FEF2F2;
+  border-radius: 8px;
+}
+
+.card-risk-num {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-safety);
+  line-height: 1.2;
+}
+
+.card-risk-label {
+  font-size: 10px;
+  color: var(--color-safety);
+  opacity: 0.7;
 }
 
 .card-meta {
@@ -320,7 +382,7 @@
 .card-brand {
   font-size: 11px;
   color: var(--color-accent);
-  background: var(--color-accent-light, #E8F4FD);
+  background: var(--color-accent-light);
   padding: 1px 6px;
   border-radius: 4px;
 }
@@ -344,8 +406,9 @@
 }
 
 .tag-safety   { background: var(--color-safety-light); color: var(--color-safety); }
-.tag-hygiene  { background: var(--color-positive-light); color: var(--color-hygiene); }
+.tag-hygiene  { background: #FFF7ED; color: var(--color-hygiene); }
 .tag-price    { background: var(--color-price-light); color: var(--color-price); }
+.tag-service  { background: #F5F3FF; color: #7C3AED; }
 .tag-positive { background: var(--color-positive-light); color: var(--color-positive); }
 .tag-default  { background: var(--color-surface-page); color: var(--color-text-secondary); }
 

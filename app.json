@@ -7,7 +7,7 @@
   "window": {
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "住了么",
+    "navigationBarTitleText": "舆情监控",
     "navigationStyle": "default",
     "backgroundColor": "#F5F5F7",
     "backgroundTextStyle": "dark"
