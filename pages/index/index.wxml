@@ -7,7 +7,7 @@
     <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
       <view wx:if="{{currentCity}}" class="search-location" bind:tap="onOpenCitySelector">
         <text class="search-location__text">{{currentCity}}</text>
-        <text class="search-location__arrow">&#9660;</text>
+        <text class="search-location__arrow">▼</text>
       </view>
       <view wx:else class="search-location search-location--empty" bind:tap="onOpenCitySelector">
         <text class="search-location__text">全国</text>
@@ -202,7 +202,7 @@
           data-city="{{item.name}}"
         >
           <text>{{item.name}}</text>
-          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">&#10003;</text>
+          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">✓</text>
         </view>
       </view>
       <view wx:else class="city-panel__empty">
