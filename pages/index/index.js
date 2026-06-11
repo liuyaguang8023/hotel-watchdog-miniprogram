@@ -224,6 +224,10 @@ Page({
       page: this.data.page
     }
 
+    if (this.data.currentCity) {
+      params.city = this.data.currentCity
+    }
+
     if (this.data.activeSort !== 'default') {
       params.sort = this.data.activeSort
     }
@@ -298,6 +302,10 @@ Page({
     this.setData({ currentCity: city, citySelectorVisible: false })
     app.globalData.currentCity = city
     this._buildCityList()
+    if (this.data.hasSearched) {
+      this.setData({ page: 1, resultList: [] })
+      this._performSearch()
+    }
   },
 
   onRequestPreciseLocation() {
