@@ -1,6 +1,8 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  },
   "navigationBarTitleText": "舆情详情",
-  "navigationBarBackgroundColor": "#1A365D",
-  "navigationBarTextStyle": "white"
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black"
 }

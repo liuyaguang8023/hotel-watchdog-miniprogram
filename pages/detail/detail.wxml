@@ -1,108 +1,89 @@
 <view class="page">
-  <!-- 酒店信息卡片 -->
-  <view class="hotel-info-card">
-    <view class="hotel-info-card__header">
-      <text class="hotel-name">{{hotel.name}}</text>
-      <view class="hotel-rating" wx:if="{{hotel.brand}}">
-        <text class="hotel-brand">{{hotel.brand}}</text>
+  <block wx:if="{{!loading && hotel.name}}">
+    <!-- 酒店信息 -->
+    <view class="hotel-info">
+      <text class="hotel-info__name">{{hotel.name}}</text>
+      <view class="hotel-info__tags">
+        <text wx:if="{{hotel.brand}}" class="hotel-info__tag">{{hotel.brand}}</text>
+        <text wx:if="{{hotel.city}}" class="hotel-info__tag">{{hotel.city}}</text>
+      </view>
+      <text wx:if="{{hotel.address}}" class="hotel-info__address">📍 {{hotel.address}}</text>
+    </view>
+
+    <!-- 统计 -->
+    <view class="stats-bar">
+      <view class="stat-item">
+        <text class="stat-item__num stat-item__num--negative">{{stats.negative}}</text>
+        <text class="stat-item__label">负面</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-item__num stat-item__num--neutral">{{stats.neutral}}</text>
+        <text class="stat-item__label">中性</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-item__num stat-item__num--positive">{{stats.positive}}</text>
+        <text class="stat-item__label">正面</text>
       </view>
     </view>
-    <view class="hotel-address">
-      <text class="hotel-address__icon">📍</text>
-      <text class="hotel-address__text">{{hotel.address}}</text>
-    </view>
-  </view>
 
-  <!-- 舆情概览区 -->
-  <view wx:if="{{sentimentTotal > 0}}" class="sentiment-overview">
-    <text class="overview-title">舆情概览</text>
-    <view class="overview-cards">
-      <!-- 负面舆情 -->
-      <view class="overview-card overview-card--negative">
-        <text class="overview-card__count">{{sentimentCounts.negative}}</text>
-        <text class="overview-card__label">负面舆情</text>
-      </view>
-      <!-- 中性舆情 -->
-      <view class="overview-card overview-card--neutral">
-        <text class="overview-card__count">{{sentimentCounts.neutral}}</text>
-        <text class="overview-card__label">中性舆情</text>
-      </view>
-      <!-- 正面舆情 -->
-      <view class="overview-card overview-card--positive">
-        <text class="overview-card__count">{{sentimentCounts.positive}}</text>
-        <text class="overview-card__label">正面舆情</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 舆情时间线 -->
-  <view class="timeline-section">
-    <text class="overview-title">舆情记录</text>
-
-    <view wx:if="{{sentiments.length > 0}}" class="timeline">
-      <view
-        wx:for="{{sentiments}}"
-        wx:key="id"
-        class="timeline-item"
-      >
-        <!-- 时间线节点 -->
+    <!-- 时间线 -->
+    <view class="timeline-section">
+      <view wx:for="{{timeline}}" wx:key="id" class="timeline-item">
         <view class="timeline-node">
-          <view class="timeline-node__dot timeline-node__dot--{{item.sentiment}}"></view>
-          <view wx:if="{{index < sentiments.length - 1}}" class="timeline-node__line"></view>
+          <view class="timeline-dot timeline-dot--{{item.category}}"></view>
+          <view
+            wx:if="{{index < timeline.length - 1}}"
+            class="timeline-line"
+          ></view>
         </view>
-
-        <!-- 记录内容 -->
         <view class="timeline-content">
-          <!-- 日期 + 来源平台 -->
           <view class="timeline-content__header">
-            <text class="timeline-date">{{item.publishedAt}}</text>
-            <view class="tag tag-{{item.sentiment}}">{{item.sentimentLabel}}</view>
+            <text class="timeline-date">{{item.date}}</text>
+            <text class="tag tag-{{item.category}}">{{item.categoryLabel}}</text>
           </view>
-
-          <!-- 舆情摘要 -->
           <text class="timeline-summary">{{item.summary}}</text>
-
-          <!-- 作者 + 影响力 -->
-          <view wx:if="{{item.author}}" class="timeline-meta">
-            <text class="timeline-meta__text">发布者：{{item.author}}</text>
-            <text wx:if="{{item.influence > 0}}" class="timeline-meta__text">
-              影响力：<text class="timeline-meta__num">{{item.influence}}</text>
-            </text>
+          <view class="timeline-meta">
+            <text>{{item.sourceIcon}} {{item.source}}</text>
+            <text wx:if="{{item.influence > 0}}">影响力 {{item.influence >= 1000 ? (item.influence >= 10000 ? (item.influence / 10000).toFixed(1) + 'w' : (item.influence / 1000).toFixed(1) + 'k') : item.influence}}</text>
           </view>
-
-          <!-- 来源链接 -->
-          <view class="timeline-source">
-            <text class="timeline-source__label">📎 来源：</text>
-            <text wx:if="{{item.sourceUrl}}" class="timeline-source__link" bind:tap="onOpenSource" data-url="{{item.sourceUrl}}">{{item.source}}</text>
-            <text wx:else class="timeline-source__link timeline-source__link--disabled">{{item.source}}</text>
+          <view
+            wx:if="{{item.sourceUrl}}"
+            class="timeline-link"
+            bind:tap="onOpenSource"
+            data-url="{{item.sourceUrl}}"
+          >
+            <text>查看原文 →</text>
           </view>
         </view>
       </view>
-    </view>
 
-    <!-- 无舆情记录时的空状态 -->
-    <view wx:else class="timeline-empty">
-      <view class="empty-state">
-        <view class="empty-state__icon">
-          <text class="empty-state__icon-text">📊</text>
-        </view>
-        <text class="empty-state__title">暂无舆情记录</text>
-        <text class="empty-state__desc">此结果仅反映公开舆情数据，不代表酒店无风险</text>
+      <!-- 无舆情记录 -->
+      <view wx:if="{{timeline.length === 0}}">
+        <empty-state
+          title="暂无舆情记录"
+          description="此结果仅反映公开舆情数据，不代表酒店无风险"
+        />
       </view>
     </view>
-  </view>
 
-  <!-- 底部占位 -->
-  <view class="bottom-placeholder"></view>
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
 
-  <!-- 底部固定操作栏 -->
-  <view class="bottom-bar safe-area-bottom">
-    <button class="btn-secondary" bind:tap="onFollow">
-      <text wx:if="{{!isFollowed}}">☆ 关注</text>
-      <text wx:else>★ 已关注</text>
-    </button>
-    <button class="btn-primary" bind:tap="onShare" open-type="share">
-      分享
-    </button>
-  </view>
+    <!-- 底部固定栏 -->
+    <view class="bottom-bar safe-area-bottom">
+      <button class="bottom-bar__follow {{isFollowed ? 'bottom-bar__follow--active' : ''}}" bind:tap="onFollow">
+        {{isFollowed ? '★ 已关注' : '☆ 关注'}}
+      </button>
+      <button class="bottom-bar__share" open-type="share">
+        ↗ 分享
+      </button>
+    </view>
+  </block>
+
+  <!-- 加载失败空状态 -->
+  <empty-state
+    wx:if="{{!loading && !hotel.name}}"
+    title="加载失败"
+    description="请返回重试"
+  />
 </view>
