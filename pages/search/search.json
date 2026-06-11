@@ -1,9 +1,0 @@
-{
-  "usingComponents": {
-    "hotel-card": "../../components/hotel-card/hotel-card",
-    "bottom-sheet": "../../components/bottom-sheet/bottom-sheet"
-  },
-  "navigationBarTitleText": "住了么",
-  "navigationBarBackgroundColor": "#1A365D",
-  "navigationBarTextStyle": "white"
-}
