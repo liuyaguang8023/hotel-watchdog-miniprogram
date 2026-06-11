@@ -257,12 +257,15 @@ Page({
   },
 
   _transformResultItems(hotels) {
+    const tagClassMap = { '安全': 'tag-safety', '卫生': 'tag-hygiene', '价格': 'tag-price', '正面': 'tag-positive' }
     return (hotels || []).map(hotel => ({
       id: hotel.id,
       name: hotel.name,
       brand: hotel.brand,
       city: hotel.city,
-      sentiment_tags: hotel.sentiment_tags || [],
+      sentiment_tags: (hotel.sentiment_tags || []).map(function(t) {
+        return { label: t, cls: tagClassMap[t] || 'tag-default' }
+      }),
       sentiment_count: hotel.sentiment_count || 0,
     }))
   },

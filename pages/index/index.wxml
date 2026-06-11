@@ -128,9 +128,10 @@
           <view wx:if="{{item.sentiment_tags && item.sentiment_tags.length > 0}}" class="card-tags">
             <text
               wx:for="{{item.sentiment_tags}}"
-              wx:key="*this"
-              class="tag tag-{{item}}"
-            >{{item}}</text>
+              wx:key="label"
+              wx:for-item="tag"
+              class="card-tag {{tag.cls}}"
+            >{{tag.label}}</text>
           </view>
         </view>
         <view class="card-arrow">›</view>

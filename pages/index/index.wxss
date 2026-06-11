@@ -317,17 +317,18 @@
   gap: 6px;
 }
 
-.card-tags .tag {
+.card-tag {
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 4px;
   font-weight: 500;
 }
 
-.tag-安全   { background: var(--color-safety-light); color: var(--color-safety); }
-.tag-卫生   { background: var(--color-positive-light); color: var(--color-hygiene); }
-.tag-价格   { background: var(--color-price-light); color: var(--color-price); }
-.tag-正面   { background: var(--color-positive-light); color: var(--color-positive); }
+.tag-safety   { background: var(--color-safety-light); color: var(--color-safety); }
+.tag-hygiene  { background: var(--color-positive-light); color: var(--color-hygiene); }
+.tag-price    { background: var(--color-price-light); color: var(--color-price); }
+.tag-positive { background: var(--color-positive-light); color: var(--color-positive); }
+.tag-default  { background: var(--color-surface-page); color: var(--color-text-secondary); }
 
 .card-arrow {
   font-size: 20px;
