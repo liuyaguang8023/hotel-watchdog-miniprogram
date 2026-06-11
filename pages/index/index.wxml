@@ -25,6 +25,27 @@
     </view>
   </view>
 
+  <!-- 位置标签行 -->
+  <view class="location-bar">
+    <view class="location-bar__left">
+      <view wx:if="{{currentCity}}" class="location-tag" bind:tap="onOpenCitySelector">
+        <text class="location-tag__city">{{currentCity}}</text>
+        <text class="location-tag__arrow">&#9660;</text>
+      </view>
+      <view wx:else class="location-tag location-tag--empty" bind:tap="onOpenCitySelector">
+        <text class="location-tag__city">选择城市</text>
+        <text class="location-tag__arrow">&#9660;</text>
+      </view>
+      <text wx:if="{{currentCity}}" class="location-clear" bind:tap="onClearCityFilter">清除</text>
+    </view>
+    <view wx:if="{{!hasPreciseLocation}}" class="location-precise-btn" bind:tap="onRequestPreciseLocation">
+      <text>开启精确定位</text>
+    </view>
+    <view wx:else class="location-precise-done">
+      <text>已精确定位</text>
+    </view>
+  </view>
+
   <!-- 首页状态：未搜索时展示快捷入口 -->
   <view wx:if="{{!hasSearched}}" class="home-content">
     <!-- 情感筛选条 -->
@@ -124,6 +145,7 @@
           <view class="card-meta">
             <text class="card-city">{{item.city || '——'}}</text>
             <text wx:if="{{item.brand}}" class="card-brand">{{item.brand}}</text>
+            <text wx:if="{{item.distanceText}}" class="card-distance">{{item.distanceText}}</text>
           </view>
           <view wx:if="{{item.sentiment_tags && item.sentiment_tags.length > 0}}" class="card-tags">
             <text
@@ -165,6 +187,43 @@
       </view>
     </view>
   </view>
+
+  <!-- 城市选择面板 -->
+  <bottom-sheet
+    visible="{{citySelectorVisible}}"
+    title="选择城市"
+    bind:close="onCloseCitySelector"
+  >
+    <view class="city-panel">
+      <view class="city-panel__search">
+        <input
+          class="city-panel__input"
+          value="{{citySearchKeyword}}"
+          placeholder="搜索城市..."
+          bindinput="onCitySearchInput"
+        />
+      </view>
+      <view class="city-panel__locate" bind:tap="onRequestPreciseLocation">
+        <text class="city-panel__locate-text">使用当前位置</text>
+        <text class="city-panel__locate-hint">{{hasPreciseLocation ? '已精确定位' : '需授权位置权限'}}</text>
+      </view>
+      <view wx:if="{{filteredCities.length > 0}}" class="city-panel__list">
+        <view
+          wx:for="{{filteredCities}}"
+          wx:key="name"
+          class="city-panel__item {{currentCity === item.name ? 'city-panel__item--active' : ''}}"
+          bind:tap="onSelectCity"
+          data-city="{{item.name}}"
+        >
+          <text>{{item.name}}</text>
+          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">&#10003;</text>
+        </view>
+      </view>
+      <view wx:else class="city-panel__empty">
+        <text>未找到匹配的城市</text>
+      </view>
+    </view>
+  </bottom-sheet>
 
   <!-- 排序面板 -->
   <bottom-sheet
