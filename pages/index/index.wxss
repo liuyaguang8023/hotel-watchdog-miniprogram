@@ -30,7 +30,8 @@
   font-size: 13px;
   color: var(--color-accent);
   font-weight: 500;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+  align-self: flex-start;
 }
 
 .home-loc__text {
