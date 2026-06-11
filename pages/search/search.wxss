@@ -501,6 +501,14 @@
   flex-shrink: 0;
 }
 
+.list-item__distance {
+  font-size: 11px;
+  color: #8E8E93;
+  line-height: 1.38;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
 /* Apple disclosure indicator › */
 .list-item__chevron {
   flex-shrink: 0;

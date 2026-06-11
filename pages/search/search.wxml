@@ -149,6 +149,7 @@
         <text class="list-item__desc">{{item.summary}}</text>
         <view class="list-item__footer">
           <text class="list-item__source">{{item.source}}</text>
+          <text wx:if="{{item.distanceText}}" class="list-item__distance">{{item.distanceText}}</text>
           <text class="list-item__time">{{item.timeAgo}}</text>
           <text class="list-item__chevron">›</text>
         </view>
