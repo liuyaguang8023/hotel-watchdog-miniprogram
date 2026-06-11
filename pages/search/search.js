@@ -1,4 +1,6 @@
 const api = require('../../utils/api')
+const location = require('../../utils/location')
+const app = getApp()
 
 Page({
   data: {
@@ -42,6 +44,10 @@ Page({
     selectedRegion: [],
     regionDisplay: '全国',
 
+    // 位置
+    currentLocation: null,
+    hasPreciseLocation: false,
+
     // 搜索建议
     recentSearches: [],
     hotSearches: [
@@ -80,6 +86,13 @@ Page({
       categoryLabel: displayCategoryLabel,
       // 如果有关键词或筛选条件，自动聚焦到输入框方便修改
       autoFocus: !!keyword
+    })
+
+    // 同步位置信息
+    var loc = app.globalData.currentLocation
+    this.setData({
+      currentLocation: loc || null,
+      hasPreciseLocation: !!(loc && loc.precise)
     })
 
     // 加载搜索历史
@@ -294,20 +307,47 @@ Page({
       params.sort = this.data.activeSort
     }
 
+    // 传入精确定位坐标
+    if (this.data.currentLocation && this.data.currentLocation.lat != null) {
+      params.lat = this.data.currentLocation.lat
+      params.lng = this.data.currentLocation.lng
+    }
+
+    var self = this
     api.searchHotels(params)
-      .then(data => {
-        this.setData({
+      .then(function (data) {
+        var hotels = (data.hotels || []).map(function (hotel) {
+          hotel.distance = null
+          hotel.distanceText = ''
+          if (hotel.distance != null) {
+            hotel.distance = hotel.distance
+            hotel.distanceText = location.formatDistance(hotel.distance)
+          } else if (self.data.currentLocation && hotel.lat != null && hotel.lng != null) {
+            var dist = location.calcDistance(
+              self.data.currentLocation.lat,
+              self.data.currentLocation.lng,
+              hotel.lat,
+              hotel.lng
+            )
+            if (dist != null) {
+              hotel.distance = dist
+              hotel.distanceText = location.formatDistance(dist)
+            }
+          }
+          return hotel
+        })
+        self.setData({
           loading: false,
           hotels: append
-            ? [...this.data.hotels, ...data.hotels]
-            : data.hotels,
+            ? self.data.hotels.concat(hotels)
+            : hotels,
           totalCount: data.total,
           hasMore: data.hasMore
         })
       })
-      .catch(err => {
+      .catch(function (err) {
         console.error('搜索失败:', err)
-        this.setData({ loading: false })
+        self.setData({ loading: false })
         wx.showToast({ title: err.message || '搜索失败，请重试', icon: 'none' })
       })
   },
