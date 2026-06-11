@@ -19,10 +19,9 @@
   padding: 0 24px;
 }
 
-.home-loc-wrap {
-  align-self: flex-start;
-  margin-bottom: 8px;
-  padding-left: 18px;
+.home-search-area {
+  width: 100%;
+  text-align: left;
 }
 
 .home-loc {

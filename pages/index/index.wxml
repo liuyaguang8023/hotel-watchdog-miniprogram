@@ -3,17 +3,17 @@
   <view wx:if="{{!hasSearched}}" class="home">
     <text class="home-brand">住了么</text>
     <text class="home-tagline">酒店风险早知道</text>
-    <view class="home-loc-wrap">
+    <view class="home-search-area">
       <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
         <view class="home-loc">
           <text class="home-loc__text">{{regionDisplay}}</text>
           <text class="home-loc__arrow">▼</text>
         </view>
       </picker>
-    </view>
-    <view class="home-search" bind:tap="onOpenSearch">
-      <view class="home-search__icon"></view>
-      <text class="home-search__placeholder">搜索酒店名称或品牌</text>
+      <view class="home-search" bind:tap="onOpenSearch">
+        <view class="home-search__icon"></view>
+        <text class="home-search__placeholder">搜索酒店名称或品牌</text>
+      </view>
     </view>
   </view>
 
