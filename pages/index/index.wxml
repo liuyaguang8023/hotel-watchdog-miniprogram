@@ -11,7 +11,6 @@
       </view>
       <view wx:else class="search-location search-location--empty" bind:tap="onOpenCitySelector">
         <text class="search-location__text">全国</text>
-        <text class="search-location__arrow">&#9660;</text>
       </view>
       <view class="search-divider"></view>
       <input
