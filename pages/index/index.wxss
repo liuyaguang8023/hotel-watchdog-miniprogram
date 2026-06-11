@@ -97,6 +97,13 @@
   min-width: 0;
 }
 
+.home-search__clear {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
 .home-search__placeholder {
   font-size: 15px; color: var(--color-text-tertiary);
   flex: 1;
@@ -145,6 +152,13 @@
 
 .sp-header__city--empty { color: var(--color-text-tertiary); font-weight: 400; }
 .sp-header__arrow { font-size: 8px; opacity: 0.4; flex-shrink: 0; }
+
+.sp-header__clear {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  padding: 0 4px;
+  flex-shrink: 0;
+}
 
 .sp-header__divider {
   width: 1px; height: 16px;

@@ -10,6 +10,7 @@
           <text class="home-search__arrow">▼</text>
         </view>
       </picker>
+      <text wx:if="{{selectedRegion.length > 0}}" class="home-search__clear" catch:tap="onClearRegion">✕</text>
       <view class="home-search__divider"></view>
       <view class="home-search__input" bind:tap="onOpenSearch">
         <view class="home-search__icon"></view>
@@ -29,6 +30,7 @@
             <text class="sp-header__arrow">▼</text>
           </view>
         </picker>
+        <text wx:if="{{selectedRegion.length > 0}}" class="sp-header__clear" catch:tap="onClearRegion">✕</text>
         <view class="sp-header__divider"></view>
         <view class="sp-header__input" bind:tap="onOpenSearch">
           <view class="sp-header__icon"></view>

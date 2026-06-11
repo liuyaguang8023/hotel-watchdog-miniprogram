@@ -279,4 +279,17 @@ Page({
       this._performSearch()
     }
   },
+
+  onClearRegion() {
+    this.setData({
+      selectedRegion: [],
+      regionDisplay: '全国',
+      currentCity: ''
+    })
+    app.globalData.currentCity = ''
+    if (this.data.hasSearched) {
+      this.setData({ page: 1, resultList: [] })
+      this._performSearch()
+    }
+  },
 })
