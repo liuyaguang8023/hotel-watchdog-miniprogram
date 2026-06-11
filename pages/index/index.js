@@ -4,20 +4,28 @@ const app = getApp()
 
 Page({
   data: {
-    // 视图状态
-    isSearching: false,
-
     // 搜索
     searchKeyword: '',
     searchFocused: false,
+    inputFocus: false,
     hasSearched: false,
 
-    // 首页默认：精选流
-    feedList: [],
-    lastUpdateTime: '',
-
-    // 首页默认：品牌快捷标签
+    // 快捷入口
     hotBrands: [],
+    hotCities: [],
+    recentSearches: [],
+
+    // 情感筛选（首页快捷入口，也用于搜索）
+    filterCategories: [
+      { label: '全部', value: 'all' },
+      { label: '负面', value: 'negative' },
+      { label: '中性', value: 'neutral' },
+      { label: '正面', value: 'positive' }
+    ],
+    activeCategory: 'all',
+
+    // 城市快捷搜索
+    searchCity: '',
 
     // 搜索结果
     resultList: [],
@@ -26,16 +34,7 @@ Page({
     page: 1,
     loading: false,
 
-    // 筛选
-    filterCategories: [
-      { label: '全部', value: 'all' },
-      { label: '负面', value: 'negative' },
-      { label: '中性', value: 'neutral' },
-      { label: '正面', value: 'positive' }
-    ],
-    activeCategory: 'all',
-    categoryLabel: '类型',
-
+    // 排序
     sortOptions: [
       { label: '综合排序', value: 'default' },
       { label: '热度最高', value: 'influence_desc' },
@@ -43,77 +42,31 @@ Page({
       { label: '最近发布', value: 'recent' }
     ],
     activeSort: 'default',
-    sortLabel: '排序',
+    sortLabel: '综合排序',
     sortPanelVisible: false,
-
-    selectedRegion: [],
-    regionDisplay: '地区',
-    categoryPanelVisible: false
   },
 
   onLoad() {
+    // 品牌来自远程 + 本地兜底
     this.setData({
-      hotBrands: (app.globalData.hotBrands || []).slice(0, 6)
+      hotBrands: (app.globalData.hotBrands || []).slice(0, 8),
+      hotCities: (app.globalData.hotCities || []).slice(0, 8),
+      recentSearches: wx.getStorageSync('recentSearches') || []
     })
-    this._loadFeed()
   },
 
   onShow() {
-    this._updateTime()
-  },
-
-  // ========================================
-  // 精选流
-  // ========================================
-  _loadFeed() {
-    api.getNegativeSentiments({ page: 1 }).then(data => {
-      const items = this._transformFeedItems(data.items || [])
-      if (items.length > 0) {
-        this.setData({ feedList: items })
-      }
-    }).catch(() => {})
-    this._updateTime()
-  },
-
-  _transformFeedItems(rawItems) {
-    return (rawItems || []).map((s, i) => ({
-      id: s.hotel_id || s.id || String(i),
-      hotelName: s.hotel_name || '',
-      category: s.category || 'safety',
-      categoryLabel: s.category_label || '安全',
-      summary: s.summary || '',
-      source: s.source || '公开平台',
-      publishTime: this._formatTime(s.published_at),
-      city: s.city || ''
-    }))
-  },
-
-  _updateTime() {
-    const now = new Date()
-    const h = now.getHours().toString().padStart(2, '0')
-    const m = now.getMinutes().toString().padStart(2, '0')
-    this.setData({ lastUpdateTime: h + ':' + m + ' 更新' })
-  },
-
-  _formatTime(dateStr) {
-    if (!dateStr) return ''
-    const now = new Date()
-    const d = new Date(dateStr)
-    const diff = Math.floor((now - d) / 60000)
-    if (diff < 1) return '刚刚'
-    if (diff < 60) return diff + '分钟前'
-    if (diff < 1440) return Math.floor(diff / 60) + '小时前'
-    if (diff < 43200) return Math.floor(diff / 1440) + '天前'
-    return (d.getMonth() + 1) + '月' + d.getDate() + '日'
+    // 每次显示时刷新最近搜索
+    const recent = wx.getStorageSync('recentSearches') || []
+    if (recent.length !== this.data.recentSearches.length ||
+        recent.some((v, i) => v !== this.data.recentSearches[i])) {
+      this.setData({ recentSearches: recent })
+    }
   },
 
   // ========================================
   // 搜索
   // ========================================
-  onSearchFocus() {
-    this.setData({ searchFocused: true, isSearching: true, hasSearched: false })
-  },
-
   onSearchInput(e) {
     this.setData({ searchKeyword: e.detail.value })
   },
@@ -124,53 +77,59 @@ Page({
       wx.showToast({ title: '请输入酒店名称或品牌', icon: 'none' })
       return
     }
+    this._saveSearchHistory(kw)
     this.setData({
-      searchFocused: false,
+      searchCity: '',
       hasSearched: true,
       page: 1,
       resultList: [],
       totalCount: 0
     })
-    this._saveSearchHistory(kw)
     this._performSearch()
+  },
+
+  onInputFocus() {
+    this.setData({ searchFocused: true })
+  },
+
+  onInputBlur() {
+    this.setData({ searchFocused: false })
   },
 
   onClearSearch() {
     this.setData({
       searchKeyword: '',
-      searchFocused: true,
-      hasSearched: false,
-      resultList: [],
-      totalCount: 0
-    })
-  },
-
-  onBackToHome() {
-    this.setData({
-      isSearching: false,
-      searchKeyword: '',
-      searchFocused: false,
+      searchCity: '',
       hasSearched: false,
       resultList: [],
       totalCount: 0,
-      activeCategory: 'all',
-      categoryLabel: '类型',
-      activeSort: 'default',
-      sortLabel: '排序',
-      selectedRegion: [],
-      regionDisplay: '地区'
+      inputFocus: true,
+      activeCategory: 'all'
     })
   },
 
   // ========================================
-  // 品牌快捷入口
+  // 情感筛选
+  // ========================================
+  onSelectCategory(e) {
+    const value = e.currentTarget.dataset.value
+    this.setData({
+      activeCategory: value,
+      hasSearched: true,
+      page: 1,
+      resultList: [],
+      totalCount: 0
+    })
+    this._performSearch()
+  },
+
+  // ========================================
+  // 品牌 / 城市快捷入口
   // ========================================
   onTapBrand(e) {
     const brand = e.currentTarget.dataset.brand
     this.setData({
-      isSearching: true,
       searchKeyword: brand,
-      searchFocused: false,
       hasSearched: true,
       page: 1,
       resultList: [],
@@ -180,50 +139,53 @@ Page({
     this._performSearch()
   },
 
-  // ========================================
-  // 筛选
-  // ========================================
-  onToggleCategory() {
-    this.setData({ categoryPanelVisible: true, sortPanelVisible: false })
-  },
-
-  onSelectCategory(e) {
-    const value = e.currentTarget.dataset.value
-    const item = this.data.filterCategories.find(c => c.value === value)
+  onTapCity(e) {
+    const city = e.currentTarget.dataset.city
+    // 设置城市后直接搜索，不清空 keyword（品牌+城市可组合）
     this.setData({
-      activeCategory: value,
-      categoryLabel: item ? item.label : '类型',
-      categoryPanelVisible: false,
+      searchKeyword: '',
+      searchCity: city,
+      hasSearched: true,
       page: 1,
-      resultList: []
+      resultList: [],
+      totalCount: 0
     })
     this._performSearch()
   },
 
-  onRegionChange(e) {
-    const region = e.detail.value || []
-    const display = region.filter(Boolean).join(' ') || '地区'
+  // ========================================
+  // 最近搜索
+  // ========================================
+  onTapRecent(e) {
+    const keyword = e.currentTarget.dataset.keyword
     this.setData({
-      selectedRegion: region,
-      regionDisplay: display,
+      searchKeyword: keyword,
+      hasSearched: true,
       page: 1,
-      resultList: []
+      resultList: [],
+      totalCount: 0
     })
     this._performSearch()
   },
 
+  onClearHistory() {
+    wx.removeStorageSync('recentSearches')
+    this.setData({ recentSearches: [] })
+  },
+
+  // ========================================
+  // 排序
+  // ========================================
   onToggleSort() {
-    this.setData({ sortPanelVisible: true, categoryPanelVisible: false })
+    this.setData({ sortPanelVisible: true })
   },
 
   onSelectSort(e) {
     const value = e.currentTarget.dataset.value
     const option = this.data.sortOptions.find(o => o.value === value)
-    this.setData({ activeSort: value, sortLabel: option ? option.label : '排序' })
-  },
-
-  onConfirmSort() {
     this.setData({
+      activeSort: value,
+      sortLabel: option ? option.label : '排序',
       sortPanelVisible: false,
       page: 1,
       resultList: []
@@ -232,33 +194,14 @@ Page({
   },
 
   onClosePanels() {
-    this.setData({
-      sortPanelVisible: false,
-      categoryPanelVisible: false
-    })
-  },
-
-  onResetFilter() {
-    this.setData({
-      activeCategory: 'all',
-      categoryLabel: '类型',
-      activeSort: 'default',
-      sortLabel: '排序',
-      selectedRegion: [],
-      regionDisplay: '地区',
-      page: 1,
-      resultList: [],
-      categoryPanelVisible: false,
-      sortPanelVisible: false
-    })
-    this._performSearch()
+    this.setData({ sortPanelVisible: false })
   },
 
   // ========================================
   // 结果页
   // ========================================
   onTapResult(e) {
-    const id = e.detail.id
+    const id = e.currentTarget.dataset.id
     if (id) {
       wx.navigateTo({ url: '/pages/detail/detail?id=' + id })
     }
@@ -271,18 +214,6 @@ Page({
   },
 
   // ========================================
-  // Footer
-  // ========================================
-  onTapDisclaimer() {
-    wx.showModal({
-      title: '免责声明',
-      content: '本小程序仅展示公开舆情数据，数据来源于微博、小红书、抖音、新闻媒体、点评网站等公开平台。查询结果仅供参考，不构成任何法律意义上的酒店安全认证或背书。',
-      showCancel: false,
-      confirmText: '我知道了'
-    })
-  },
-
-  // ========================================
   // 搜索请求
   // ========================================
   _performSearch(append) {
@@ -291,13 +222,15 @@ Page({
 
     const params = {
       keyword: this.data.searchKeyword,
-      page: this.data.page,
-      category: this.data.activeCategory
+      page: this.data.page
     }
 
-    if (this.data.selectedRegion.length > 0) {
-      params.city = this.data.selectedRegion[1] || this.data.selectedRegion[0]
-      params.province = this.data.selectedRegion[0]
+    if (this.data.searchCity) {
+      params.city = this.data.searchCity
+    }
+
+    if (this.data.activeCategory && this.data.activeCategory !== 'all') {
+      params.category = this.data.activeCategory
     }
 
     if (this.data.activeSort !== 'default') {
@@ -324,31 +257,25 @@ Page({
   },
 
   _transformResultItems(hotels) {
-    const items = []
-    hotels.forEach(hotel => {
-      const latest = hotel.latest_sentiment
-      items.push({
-        id: hotel.id,
-        hotelName: hotel.name,
-        category: latest ? latest.category : 'safety',
-        categoryLabel: latest ? latest.category_label : '舆情',
-        summary: latest ? (hotel.name + ' — ' + latest.summary) : (hotel.name + ' 共有' + (hotel.sentiment_count || 0) + '条舆情记录'),
-        source: latest ? latest.source : (hotel.source || '公开平台'),
-        publishTime: latest ? this._formatTime(latest.published_at) : '',
-        city: hotel.city || ''
-      })
-    })
-    return items
+    return (hotels || []).map(hotel => ({
+      id: hotel.id,
+      name: hotel.name,
+      brand: hotel.brand,
+      city: hotel.city,
+      sentiment_tags: hotel.sentiment_tags || [],
+      sentiment_count: hotel.sentiment_count || 0,
+    }))
   },
 
   // ========================================
-  // 搜索历史存储
+  // 搜索历史
   // ========================================
   _saveSearchHistory(keyword) {
     let searches = wx.getStorageSync('recentSearches') || []
     searches = searches.filter(item => item !== keyword)
     searches.unshift(keyword)
-    searches = searches.slice(0, 10)
+    searches = searches.slice(0, 8)
     wx.setStorageSync('recentSearches', searches)
+    this.setData({ recentSearches: searches })
   }
 })
