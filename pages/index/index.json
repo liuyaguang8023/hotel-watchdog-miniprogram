@@ -1,6 +1,10 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "sentiment-card": "/components/sentiment-card/sentiment-card",
+    "empty-state": "/components/empty-state/empty-state",
+    "bottom-sheet": "/components/bottom-sheet/bottom-sheet"
+  },
   "navigationBarTitleText": "住了么",
-  "navigationBarBackgroundColor": "#1A365D",
-  "navigationBarTextStyle": "white"
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black"
 }

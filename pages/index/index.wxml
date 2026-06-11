@@ -1,97 +1,175 @@
 <view class="page">
-  <!-- Hero Section：搜索 -->
-  <view class="hero">
-    <!-- Search Bar -->
-    <view class="search-wrapper">
-      <view class="search-input-box {{searchFocused ? 'search-input-box--focused' : ''}}">
-        <text class="search-input-icon">🔍</text>
+  <!-- ==========================================
+       状态A：默认首页
+       ========================================== -->
+  <view wx:if="{{!isSearching}}" class="home-view">
+    <!-- 搜索框 -->
+    <view class="home-search" bind:tap="onSearchFocus">
+      <view class="home-search__box">
+        <text class="home-search__icon">🔍</text>
+        <text class="home-search__placeholder">搜索酒店名称、品牌...</text>
+      </view>
+    </view>
+
+    <!-- 品牌快捷标签 -->
+    <view class="home-brands">
+      <text
+        wx:for="{{hotBrands}}"
+        wx:key="name"
+        class="home-brand-tag"
+        bind:tap="onTapBrand"
+        data-brand="{{item.name}}"
+      >{{item.name}}</text>
+    </view>
+
+    <!-- 精选流 -->
+    <view class="home-feed-header">
+      <text class="home-feed-title">最新舆情</text>
+      <text class="home-feed-time">{{lastUpdateTime}}</text>
+    </view>
+
+    <view class="home-feed">
+      <sentiment-card
+        wx:for="{{feedList}}"
+        wx:key="id"
+        sentiment="{{item}}"
+        bind:tap="onTapResult"
+      />
+    </view>
+
+    <!-- Footer -->
+    <view class="footer">
+      <text class="footer-text">数据来源公开平台 · 仅供参考</text>
+      <text class="footer-link" bind:tap="onTapDisclaimer">关于数据来源 & 免责声明</text>
+    </view>
+  </view>
+
+  <!-- ==========================================
+       状态B：搜索界面
+       ========================================== -->
+  <view wx:else class="search-view">
+    <!-- 搜索栏 -->
+    <view class="search-bar">
+      <text class="search-bar__back" bind:tap="onBackToHome">←</text>
+      <view class="search-bar__input-box {{searchFocused ? 'search-bar__input-box--focused' : ''}}">
+        <text class="search-bar__icon">🔍</text>
         <input
-          class="search-input"
-          type="text"
-          placeholder="输入酒店名称，查看舆情信息"
-          placeholder-class="search-placeholder"
+          class="search-bar__input"
           value="{{searchKeyword}}"
-          focus="{{searchFocused}}"
+          placeholder="搜索酒店名称、品牌..."
+          placeholder-style="color:#AEAEB2;"
+          focus="{{true}}"
           bindinput="onSearchInput"
-          bindfocus="onSearchFocus"
-          bindblur="onSearchBlur"
           bindconfirm="onSearchConfirm"
-          confirm-type="search"
         />
-        <button class="search-btn" bind:tap="onSearchConfirm">查询</button>
+        <text
+          wx:if="{{searchKeyword}}"
+          class="search-bar__clear"
+          bind:tap="onClearSearch"
+        >✕</text>
       </view>
     </view>
-  </view>
 
-  <!-- Sentiment Live Feed — 酒店舆情滚动 -->
-  <view class="sentiment-section">
-    <view class="sentiment-header">
-      <view class="sentiment-dot"></view>
-      <text class="sentiment-label">实时酒店舆情</text>
-      <text class="sentiment-count">更新于 {{lastUpdateTime}}</text>
-    </view>
-    <view class="sentiment-feed {{feedPaused ? 'sentiment-feed--paused' : ''}}" bindtouchstart="onFeedTouchStart" bindtouchend="onFeedTouchEnd">
-      <view class="sentiment-track">
-        <!-- 循环两组数据实现无缝滚动 -->
-        <block wx:for="{{sentimentItems}}" wx:key="id">
-          <view class="sentiment-item" bind:tap="onTapSentiment" data-id="{{item.id}}">
-            <view class="sentiment-type-dot dot-{{item.type}}"></view>
-            <view class="sentiment-content">
-              <text class="sentiment-hotel">{{item.hotel}}</text>
-              <text class="sentiment-desc">{{item.desc}}</text>
-              <view class="sentiment-meta">
-                <text class="sentiment-tag-text tag-{{item.type}}">{{item.tagLabel}}</text>
-                <text class="sentiment-time">{{item.time}}</text>
-              </view>
-            </view>
-          </view>
-        </block>
-        <!-- 第二组（无缝循环） -->
-        <block wx:for="{{sentimentItems}}" wx:key="id">
-          <view class="sentiment-item" bind:tap="onTapSentiment" data-id="{{item.id}}">
-            <view class="sentiment-type-dot dot-{{item.type}}"></view>
-            <view class="sentiment-content">
-              <text class="sentiment-hotel">{{item.hotel}}</text>
-              <text class="sentiment-desc">{{item.desc}}</text>
-              <view class="sentiment-meta">
-                <text class="sentiment-tag-text tag-{{item.type}}">{{item.tagLabel}}</text>
-                <text class="sentiment-time">{{item.time}}</text>
-              </view>
-            </view>
-          </view>
-        </block>
+    <!-- 搜索结果：筛选栏 + 列表 -->
+    <block wx:if="{{hasSearched}}">
+      <!-- 筛选栏 -->
+      <view class="filter-bar">
+        <text class="filter-bar__count">{{totalCount}} 条结果</text>
+        <view class="filter-bar__chips">
+          <text class="filter-chip" bind:tap="onToggleCategory">{{categoryLabel}} ▾</text>
+          <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
+            <text class="filter-chip">{{regionDisplay}} ▾</text>
+          </picker>
+          <text class="filter-chip" bind:tap="onToggleSort">{{sortLabel}} ▾</text>
+        </view>
       </view>
-    </view>
+
+      <!-- 加载中 -->
+      <view wx:if="{{loading && resultList.length === 0}}" class="loading-state">
+        <text class="loading-text">查询中...</text>
+      </view>
+
+      <!-- 结果列表 -->
+      <view wx:elif="{{resultList.length > 0}}" class="result-list">
+        <sentiment-card
+          wx:for="{{resultList}}"
+          wx:key="id"
+          sentiment="{{item}}"
+          compact="{{true}}"
+          bind:tap="onTapResult"
+        />
+
+        <!-- 加载更多 -->
+        <view wx:if="{{loading}}" class="loading-more">
+          <text class="loading-text">加载更多...</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="load-more-btn" bind:tap="onLoadMore">
+          <text>加载更多</text>
+        </view>
+        <view wx:else class="load-more-end">
+          <text>已显示全部结果</text>
+        </view>
+      </view>
+
+      <!-- 无结果空状态 -->
+      <view wx:else class="empty-wrap">
+        <empty-state
+          title="没有找到相关舆情"
+          description="换个关键词试试，或尝试搜索酒店品牌名"
+        />
+        <view class="empty-suggestions">
+          <text
+            wx:for="{{hotBrands}}"
+            wx:key="name"
+            class="empty-suggestion-tag"
+            bind:tap="onTapBrand"
+            data-brand="{{item.name}}"
+          >{{item.name}}</text>
+        </view>
+      </view>
+    </block>
   </view>
 
-  <!-- Hot Searches — 热门搜索 -->
-  <view class="hot-section">
-    <view class="hot-title">
-      <text class="fire-icon">🔥</text> 热门搜索
-    </view>
-    <view class="hot-list">
+  <!-- 类型筛选面板 (bottom-sheet) -->
+  <bottom-sheet
+    visible="{{categoryPanelVisible}}"
+    title="选择舆情类型"
+    bind:close="onClosePanels"
+  >
+    <view class="panel-options">
       <view
-        wx:for="{{hotSearches}}"
-        wx:key="index"
-        class="hot-item"
-        bind:tap="onTapHotSearch"
-        data-keyword="{{item.name}}"
+        wx:for="{{filterCategories}}"
+        wx:key="value"
+        class="panel-option {{activeCategory === item.value ? 'panel-option--active' : ''}}"
+        bind:tap="onSelectCategory"
+        data-value="{{item.value}}"
       >
-        <view class="hot-rank rank-{{item.rank <= 3 ? item.rank : 'other'}}">{{item.rank}}</view>
-        <text class="hot-name">{{item.name}}</text>
-        <text class="hot-badge">{{item.violationCount}}条舆情</text>
+        <text>{{item.label}}</text>
+        <text wx:if="{{activeCategory === item.value}}" class="panel-option__check">✓</text>
       </view>
     </view>
-  </view>
+  </bottom-sheet>
 
-  <!-- Footer — 底部信息 -->
-  <view class="footer">
-    <text class="footer-text">
-      数据来源：微博、小红书、抖音、新闻媒体、点评网站等公开舆情平台
-    </text>
-    <text class="footer-link" bind:tap="onTapDisclaimer">关于数据来源 & 免责声明</text>
-  </view>
-
-  <!-- 底部安全区 -->
-  <view class="bottom-safe"></view>
+  <!-- 排序面板 (bottom-sheet) -->
+  <bottom-sheet
+    visible="{{sortPanelVisible}}"
+    title="排序方式"
+    bind:close="onClosePanels"
+  >
+    <view class="panel-options">
+      <view
+        wx:for="{{sortOptions}}"
+        wx:key="value"
+        class="panel-option {{activeSort === item.value ? 'panel-option--active' : ''}}"
+        bind:tap="onSelectSort"
+        data-value="{{item.value}}"
+      >
+        <text>{{item.label}}</text>
+        <text wx:if="{{activeSort === item.value}}" class="panel-option__check">✓</text>
+      </view>
+    </view>
+    <view class="panel-confirm">
+      <button class="panel-confirm-btn" bind:tap="onConfirmSort">确定</button>
+    </view>
+  </bottom-sheet>
 </view>
