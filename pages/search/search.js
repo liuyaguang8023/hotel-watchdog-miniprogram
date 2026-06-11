@@ -317,12 +317,14 @@ Page({
     api.searchHotels(params)
       .then(function (data) {
         var hotels = (data.hotels || []).map(function (hotel) {
-          hotel.distance = null
-          hotel.distanceText = ''
+          // 设置距离：优先使用后端返回值，其次客户端计算
           if (hotel.distance != null) {
-            hotel.distance = hotel.distance
             hotel.distanceText = location.formatDistance(hotel.distance)
-          } else if (self.data.currentLocation && hotel.lat != null && hotel.lng != null) {
+          } else {
+            hotel.distance = null
+            hotel.distanceText = ''
+          }
+          if (!hotel.distanceText && self.data.currentLocation && hotel.lat != null && hotel.lng != null) {
             var dist = location.calcDistance(
               self.data.currentLocation.lat,
               self.data.currentLocation.lng,
