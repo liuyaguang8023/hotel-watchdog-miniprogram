@@ -20,6 +20,18 @@ Page({
     this._loadDetail(id)
   },
 
+  onOpenSource(e) {
+    var url = e.currentTarget.dataset.url
+    if (url) {
+      wx.setClipboardData({
+        data: url,
+        success: function () {
+          wx.showToast({ title: '链接已复制，请在浏览器中打开', icon: 'none', duration: 2000 })
+        }
+      })
+    }
+  },
+
   _loadDetail(id) {
     wx.showLoading({ title: '加载中...' })
 
@@ -80,6 +92,7 @@ Page({
             categoryLabel: s.category_label || s.categoryLabel || '',
             influence: s.influence || 0,
             influenceDisplay: s.influence_display || s.influenceDisplay || '',
+            sourceUrl: s.source_url || s.sourceUrl || '',
             dotColor: sentimentColorMap[s.sentiment] || '#AEAEB2',
             dotBg: sentimentBgMap[s.sentiment] || '#F5F5F7'
           }

@@ -224,6 +224,30 @@
   color: var(--color-text-tertiary);
 }
 
+/* 原文链接 */
+.tl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 4px 0;
+}
+
+.tl-link:active {
+  opacity: 0.6;
+}
+
+.tl-link__text {
+  font-size: 12px;
+  color: var(--color-accent);
+}
+
+.tl-link__arrow {
+  font-size: 14px;
+  color: var(--color-accent);
+  line-height: 1;
+}
+
 /* ============================================
    空/错误
    ============================================ */
