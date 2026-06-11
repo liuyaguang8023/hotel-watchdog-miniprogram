@@ -1,15 +1,10 @@
 <view class="bottom-sheet {{visible ? 'bottom-sheet--visible' : ''}}">
-  <!-- 遮罩层 -->
   <view class="bottom-sheet__overlay" bind:tap="onClose" catch:touchmove="preventScroll"></view>
-
-  <!-- 内容区 -->
   <view class="bottom-sheet__content {{visible ? 'bottom-sheet__content--visible' : ''}}">
-    <!-- 拖拽手柄 -->
     <view class="bottom-sheet__handle">
       <view class="bottom-sheet__handle-bar"></view>
     </view>
-
-    <!-- 内容插槽 -->
+    <text wx:if="{{title}}" class="bottom-sheet__title">{{title}}</text>
     <view class="bottom-sheet__body">
       <slot></slot>
     </view>

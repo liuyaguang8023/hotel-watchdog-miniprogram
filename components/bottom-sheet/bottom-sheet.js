@@ -3,6 +3,10 @@ Component({
     visible: {
       type: Boolean,
       value: false
+    },
+    title: {
+      type: String,
+      value: ''
     }
   },
 
@@ -12,7 +16,6 @@ Component({
     },
 
     preventScroll() {
-      // 阻止遮罩层下的滚动穿透
       return
     }
   }
