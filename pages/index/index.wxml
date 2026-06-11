@@ -4,34 +4,32 @@
     <view class="brand-row">
       <text class="brand-name">酒店·舆情</text>
     </view>
-    <view class="search-row">
-      <view wx:if="{{currentCity}}" class="location-tag" bind:tap="onOpenCitySelector">
-        <text class="location-tag__city">{{currentCity}}</text>
-        <text class="location-tag__arrow">&#9660;</text>
+    <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
+      <view wx:if="{{currentCity}}" class="search-location" bind:tap="onOpenCitySelector">
+        <text class="search-location__text">{{currentCity}}</text>
+        <text class="search-location__arrow">&#9660;</text>
       </view>
-      <view wx:else class="location-tag location-tag--empty" bind:tap="onOpenCitySelector">
-        <text class="location-tag__city">全国</text>
-        <text class="location-tag__arrow">&#9660;</text>
+      <view wx:else class="search-location search-location--empty" bind:tap="onOpenCitySelector">
+        <text class="search-location__text">全国</text>
+        <text class="search-location__arrow">&#9660;</text>
       </view>
-      <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
-        <view class="search-icon"></view>
-        <input
-          class="search-input"
-          value="{{searchKeyword}}"
-          placeholder="搜索酒店名称、品牌或地址"
-          placeholder-style="color:#AEAEB2;"
-          focus="{{inputFocus}}"
-          bindinput="onSearchInput"
-          bindconfirm="onSearchConfirm"
-          bindfocus="onInputFocus"
-          bindblur="onInputBlur"
-        />
-        <view
-          wx:if="{{searchKeyword}}"
-          class="search-clear"
-          bind:tap="onClearSearch"
-        >✕</view>
-      </view>
+      <view class="search-divider"></view>
+      <input
+        class="search-input"
+        value="{{searchKeyword}}"
+        placeholder="搜索酒店名称或品牌"
+        placeholder-style="color:#AEAEB2;"
+        focus="{{inputFocus}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        bindfocus="onInputFocus"
+        bindblur="onInputBlur"
+      />
+      <view
+        wx:if="{{searchKeyword}}"
+        class="search-clear"
+        bind:tap="onClearSearch"
+      >✕</view>
     </view>
   </view>
 
