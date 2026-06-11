@@ -68,67 +68,51 @@ Page({
   },
 
   _loadDetail(id) {
+    var self = this
     wx.showLoading({ title: '加载中...' })
 
     api.getHotelDetail(id)
       .then(function(data) {
         wx.hideLoading()
 
-        var catMap = { negative: 'safety', neutral: 'price', positive: 'positive' }
-        var labelMap = { negative: '负面', neutral: '中性', positive: '正面' }
-
-        var timeline = (data.sentiments || []).map(function(s) {
-          var influence = s.influence || 0
-          var influenceDisplay = ''
-          if (influence > 0) {
-            if (influence >= 10000) {
-              influenceDisplay = (influence / 10000).toFixed(1) + 'w'
-            } else if (influence >= 1000) {
-              influenceDisplay = (influence / 1000).toFixed(1) + 'k'
-            } else {
-              influenceDisplay = String(influence)
-            }
-          }
+        var timeline = (data.timeline || []).map(function(s) {
           return {
             id: s.id,
-            date: s.publishedAt || '',
-            category: catMap[s.sentiment] || 'safety',
-            categoryLabel: labelMap[s.sentiment] || s.sentiment,
-            summary: s.summary || s.title || '',
+            date: s.published_at || '',
+            category: s.category || 'safety',
+            categoryLabel: s.category_label || '安全',
+            summary: s.summary || '',
             source: s.source || '公开平台',
-            sourceUrl: s.sourceUrl || '',
-            author: s.author || '',
-            influence: influence,
-            influenceDisplay: influenceDisplay
+            sourceUrl: s.source_url || '',
+            influence: s.influence || 0,
+            influenceDisplay: s.influence_display || ''
           }
         })
 
-        var city = data.hotel.address ? data.hotel.address.slice(0, 3) : ''
-
         var hotelData = {
-          name: data.hotel.name,
-          address: data.hotel.address || '',
-          brand: data.hotel.brand || '',
-          city: city
+          name: data.hotel ? data.hotel.name : '',
+          address: data.hotel ? (data.hotel.address || '') : '',
+          brand: data.hotel ? (data.hotel.brand || '') : '',
+          city: data.hotel ? (data.hotel.city || '') : ''
         }
 
-        this.setData({
+        self.setData({
           loading: false,
           hotel: hotelData,
-          stats: data.sentimentCounts || { negative: 0, neutral: 0, positive: 0 },
+          stats: data.stats || { negative: 0, neutral: 0, positive: 0 },
           timeline: timeline
         })
 
         var followed = wx.getStorageSync('followedHotels') || []
         if (followed.indexOf(id) >= 0) {
-          this.setData({ isFollowed: true })
+          self.setData({ isFollowed: true })
         }
-      }.bind(this))
+      })
       .catch(function(err) {
         wx.hideLoading()
         console.error('加载详情失败:', err)
-        this.setData({ loading: false })
+        self.setData({ loading: false })
         wx.showToast({ title: err.message || '加载失败', icon: 'none' })
-      }.bind(this))
+      })
   }
 })

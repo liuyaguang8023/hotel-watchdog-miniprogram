@@ -1,47 +1,53 @@
 /**
- * Hotel Watchdog 小程序 — API 客户端
- * 对接后台管理系统 Gin API
+ * Hotel Watchdog 小程序 — API 客户端 V2
+ * 对接后台管理系统 Gin API，使用 /api/v1/miniapp/ 端点
  *
  * 使用方式：
  *   const api = require('../../utils/api')
- *   api.searchHotels({ keyword: '如家', city: '北京' }).then(data => ...)
- *
- * 后端地址配置在 api.BASE_URL，开发时指向本地，上线时改为生产域名
+ *   api.searchHotels({ keyword: '希尔顿' }).then(data => ...)
  */
 
 // ========================================
-// 配置 — 在 app.js globalData.apiBaseUrl 中修改
-// 开发：本地后台 (需在小程序开发工具中勾选"不校验合法域名")
-// 生产：改为 HTTPS 域名
+// 配置
 // ========================================
 function getBaseUrl() {
-  const app = getApp()
+  var app = getApp()
   return (app && app.globalData && app.globalData.apiBaseUrl) || 'https://your-domain.com'
 }
 
 // ========================================
 // 统一请求封装
 // ========================================
-function request(path, options = {}) {
-  return new Promise((resolve, reject) => {
-    const url = getBaseUrl() + '/api' + path
+function request(path, options) {
+  options = options || {}
+  return new Promise(function(resolve, reject) {
+    var url = getBaseUrl() + path
     wx.request({
-      url,
+      url: url,
       method: options.method || 'GET',
       data: options.data || {},
       header: {
         'Content-Type': 'application/json',
-        ...(options.header || {})
+        'Accept': 'application/json'
       },
-      success(res) {
+      success: function(res) {
         if (res.statusCode >= 200 && res.statusCode < 300) {
-          resolve(res.data)
+          var body = res.data
+          // 新统一响应格式: { code, message, data, meta }
+          if (body && typeof body.code !== 'undefined' && body.code === 0) {
+            resolve(body.data)
+          } else if (body && body.code && body.code !== 0) {
+            reject(new Error(body.message || '请求失败'))
+          } else {
+            // 兼容老接口响应
+            resolve(body)
+          }
         } else {
-          const msg = (res.data && res.data.error) || `请求失败 (${res.statusCode})`
+          var msg = (res.data && res.data.message) || ('请求失败 (' + res.statusCode + ')')
           reject(new Error(msg))
         }
       },
-      fail(err) {
+      fail: function(err) {
         reject(new Error(err.errMsg || '网络请求失败'))
       }
     })
@@ -49,114 +55,81 @@ function request(path, options = {}) {
 }
 
 // ========================================
+// 构建查询字符串
+// ========================================
+function buildQuery(params) {
+  var parts = []
+  for (var key in params) {
+    if (params.hasOwnProperty(key) && params[key] !== undefined && params[key] !== '' && params[key] !== 'all') {
+      parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(params[key]))
+    }
+  }
+  return parts.length > 0 ? '?' + parts.join('&') : ''
+}
+
+// ========================================
+// 首页精选流
+// GET /api/v1/miniapp/feed
+// ========================================
+function getFeed(page) {
+  page = page || 1
+  return request('/api/v1/miniapp/feed' + buildQuery({ page: page, page_size: 10 }))
+}
+
+// ========================================
 // 酒店搜索
+// GET /api/v1/miniapp/hotels/search
 // ========================================
-function searchHotels(params = {}) {
-  const query = []
-  if (params.keyword) query.push(`search=${encodeURIComponent(params.keyword)}`)
-  if (params.city) query.push(`city=${encodeURIComponent(params.city)}`)
-  if (params.province) query.push(`city=${encodeURIComponent(params.province)}`) // 后端用 city 字段
-  if (params.category && params.category !== 'all') {
-    query.push(`sentiment=${encodeURIComponent(params.category)}`)
+function searchHotels(params) {
+  params = params || {}
+  // 映射旧参数名到新接口参数名
+  var query = {
+    keyword: params.keyword || '',
+    city: params.city || '',
+    sentiment: params.category || '',
+    sort: params.sort || 'default',
+    page: params.page || 1,
+    page_size: 15
   }
-  if (params.sort === 'violation_desc') query.push('sort=violation_count&order=desc')
-  if (params.sort === 'violation_asc') query.push('sort=violation_count&order=asc')
-  if (params.page) query.push(`page=${params.page}`)
-  query.push('page_size=15')
-
-  const qs = query.length > 0 ? '?' + query.join('&') : ''
-  return request('/hotels' + qs).then(transformHotelList)
-}
-
-function transformHotelList(data) {
-  return {
-    hotels: (data.items || []).map(transformHotel),
-    total: data.total || 0,
-    page: data.page || 1,
-    hasMore: data.page < data.total_pages
-  }
-}
-
-function transformHotel(h) {
-  // 构建违规标签数组（最多 3 个）
-  const tags = []
-  const catLabelMap = {
-    safety: '安全类',
-    hygiene: '卫生类',
-    price: '价格类'
-  }
-  if (h.safety_count > 0) tags.push({ type: 'safety', label: '安全类违规', category: 'safety' })
-  if (h.hygiene_count > 0) tags.push({ type: 'hygiene', label: '卫生类违规', category: 'hygiene' })
-  if (h.price_count > 0) tags.push({ type: 'price', label: '价格类违规', category: 'price' })
-
-  return {
-    id: h.id,
-    name: h.name,
-    address: h.address || '',
-    brand: h.brand || '',
-    violationCount: h.violation_count || 0,
-    safetyCount: h.safety_count || 0,
-    hygieneCount: h.hygiene_count || 0,
-    priceCount: h.price_count || 0,
-    status: h.status || 'active',
-    source: h.source || '',
-    tags
-  }
+  return request('/api/v1/miniapp/hotels/search' + buildQuery(query))
 }
 
 // ========================================
-// 酒店详情 (含舆情记录)
+// 酒店详情（含舆情时间线）
+// GET /api/v1/miniapp/hotels/:id
 // ========================================
 function getHotelDetail(id) {
-  return request(`/hotels/${id}`).then(data => {
-    const hotel = transformHotel(data.hotel)
-    const sentimentLabelMap = { negative: '负面', neutral: '中性', positive: '正面' }
-    const sentiments = (data.sentiments || []).map(s => ({
-      id: s.id,
-      publishedAt: (s.published_at || '').slice(0, 10),
-      sentiment: s.sentiment,
-      sentimentLabel: sentimentLabelMap[s.sentiment] || s.sentiment,
-      title: s.title || '',
-      summary: s.summary || '',
-      source: s.source || '',
-      sourceUrl: s.source_url || '',
-      author: s.author || '',
-      influence: s.influence || 0
-    }))
-
-    // 计算舆情分类计数
-    const sentimentCounts = { negative: 0, neutral: 0, positive: 0 }
-    const sentimentTotal = sentiments.length
-    sentiments.forEach(s => {
-      if (sentimentCounts[s.sentiment] !== undefined) sentimentCounts[s.sentiment]++
-    })
-
-    return { hotel, sentiments, sentimentTotal, sentimentCounts }
-  })
+  return request('/api/v1/miniapp/hotels/' + id)
 }
 
 // ========================================
-// 舆情列表 (仅负面，供首页或舆情入口使用)
+// 小程序全局配置
+// GET /api/v1/miniapp/config
 // ========================================
-function getNegativeSentiments(params = {}) {
-  const query = [`sentiment=negative`]
-  if (params.page) query.push(`page=${params.page}`)
-  query.push('page_size=10')
-  const qs = '?' + query.join('&')
-  return request('/sentiments' + qs)
+function getMiniappConfig() {
+  return request('/api/v1/miniapp/config')
 }
 
 // ========================================
+// 兼容旧接口（保留向后兼容）
+// ========================================
+
+// 获取负面舆情列表（兼容调用，内部转调新 feed 接口）
+function getNegativeSentiments(params) {
+  return getFeed(params ? params.page : 1)
+}
+
 // 数据源状态检查
-// ========================================
 function checkServiceHealth() {
-  return request('/dashboard/stats').catch(() => null)
+  return request('/api/v1/miniapp/config').then(function() { return { ok: true } }).catch(function() { return null })
 }
 
 module.exports = {
-  getBaseUrl,
-  searchHotels,
-  getHotelDetail,
-  getNegativeSentiments,
-  checkServiceHealth
+  getBaseUrl: getBaseUrl,
+  searchHotels: searchHotels,
+  getHotelDetail: getHotelDetail,
+  getFeed: getFeed,
+  getNegativeSentiments: getNegativeSentiments,
+  getMiniappConfig: getMiniappConfig,
+  checkServiceHealth: checkServiceHealth
 }

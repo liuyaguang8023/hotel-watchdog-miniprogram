@@ -67,7 +67,7 @@ Page({
   // ========================================
   _loadFeed() {
     api.getNegativeSentiments({ page: 1 }).then(data => {
-      const items = this._transformFeedItems(data.items || data || [])
+      const items = this._transformFeedItems(data.items || [])
       if (items.length > 0) {
         this.setData({ feedList: items })
       }
@@ -76,26 +76,16 @@ Page({
   },
 
   _transformFeedItems(rawItems) {
-    const categoryMap = {
-      safety: 'safety', hygiene: 'hygiene', price: 'price', positive: 'positive'
-    }
-    const labelMap = {
-      safety: '安全', hygiene: '卫生', price: '价格', positive: '正面'
-    }
-    return (rawItems || []).map((s, i) => {
-      const cat = categoryMap[s.sentiment] || 'safety'
-      const sourceName = s.source || '公开平台'
-      return {
-        id: s.hotel_id || s.id || String(i),
-        hotelName: s.hotel_name || s.title || '',
-        category: cat,
-        categoryLabel: s.sentiment_label || labelMap[cat] || cat,
-        summary: s.summary || s.title || '',
-        source: sourceName,
-        publishTime: this._formatTime(s.published_at || s.created_at),
-        city: s.city || ''
-      }
-    })
+    return (rawItems || []).map((s, i) => ({
+      id: s.hotel_id || s.id || String(i),
+      hotelName: s.hotel_name || '',
+      category: s.category || 'safety',
+      categoryLabel: s.category_label || '安全',
+      summary: s.summary || '',
+      source: s.source || '公开平台',
+      publishTime: this._formatTime(s.published_at),
+      city: s.city || ''
+    }))
   },
 
   _updateTime() {
@@ -316,14 +306,14 @@ Page({
 
     api.searchHotels(params)
       .then(data => {
-        const newItems = this._transformResultItems(data.hotels || [])
+        const newItems = this._transformResultItems(data.items || [])
         this.setData({
           loading: false,
           resultList: append
             ? this.data.resultList.concat(newItems)
             : newItems,
-          totalCount: data.total || 0,
-          hasMore: data.hasMore || false
+          totalCount: data.total || (data.meta ? data.meta.total : 0) || 0,
+          hasMore: data.has_more || (data.meta ? data.meta.has_more : false) || false
         })
       })
       .catch(err => {
@@ -336,31 +326,17 @@ Page({
   _transformResultItems(hotels) {
     const items = []
     hotels.forEach(hotel => {
-      if (hotel.tags && hotel.tags.length > 0) {
-        hotel.tags.forEach(tag => {
-          items.push({
-            id: hotel.id,
-            hotelName: hotel.name,
-            category: tag.category || 'safety',
-            categoryLabel: tag.label || '舆情',
-            summary: hotel.name + ' — ' + (tag.label || '存在舆情记录'),
-            source: hotel.source || '公开平台',
-            publishTime: '',
-            city: hotel.address ? hotel.address.slice(0, 3) : ''
-          })
-        })
-      } else {
-        items.push({
-          id: hotel.id,
-          hotelName: hotel.name,
-          category: 'safety',
-          categoryLabel: '舆情',
-          summary: hotel.name + ' 共有' + (hotel.violationCount || 0) + '条舆情记录',
-          source: hotel.source || '公开平台',
-          publishTime: '',
-          city: hotel.address ? hotel.address.slice(0, 3) : ''
-        })
-      }
+      const latest = hotel.latest_sentiment
+      items.push({
+        id: hotel.id,
+        hotelName: hotel.name,
+        category: latest ? latest.category : 'safety',
+        categoryLabel: latest ? latest.category_label : '舆情',
+        summary: latest ? (hotel.name + ' — ' + latest.summary) : (hotel.name + ' 共有' + (hotel.sentiment_count || 0) + '条舆情记录'),
+        source: latest ? latest.source : (hotel.source || '公开平台'),
+        publishTime: latest ? this._formatTime(latest.published_at) : '',
+        city: hotel.city || ''
+      })
     })
     return items
   },

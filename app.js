@@ -2,6 +2,35 @@ App({
   onLaunch() {
     const systemInfo = wx.getSystemInfoSync()
     this.globalData.systemInfo = systemInfo
+    // 从后台加载配置（品牌、城市列表等）
+    this._loadRemoteConfig()
+  },
+
+  _loadRemoteConfig() {
+    const api = require('./utils/api')
+    api.getMiniappConfig().then(config => {
+      if (config) {
+        // 转换后台返回的数组为前端需要的 [{name}] 格式
+        const brands = (config.hot_brands || []).map(b => ({ name: b }))
+        const cities = (config.hot_cities || []).map((c, i) => ({ name: c, id: 'city_' + i }))
+        if (brands.length > 0) {
+          this.globalData.hotBrands = brands
+        }
+        if (cities.length > 0) {
+          this.globalData.hotCities = cities
+        }
+        if (config.sentiment_categories) {
+          const cats = {}
+          for (const key in config.sentiment_categories) {
+            const item = config.sentiment_categories[key]
+            cats[key] = { label: item.label, color: item.color }
+          }
+          this.globalData.sentimentCategories = cats
+        }
+      }
+    }).catch(() => {
+      // 保留默认值，加载失败不影响使用
+    })
   },
 
   globalData: {
