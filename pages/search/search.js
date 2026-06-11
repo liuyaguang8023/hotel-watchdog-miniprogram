@@ -344,7 +344,7 @@ Page({
             ? self.data.hotels.concat(hotels)
             : hotels,
           totalCount: data.total,
-          hasMore: data.hasMore
+          hasMore: data.has_more
         })
       })
       .catch(function (err) {

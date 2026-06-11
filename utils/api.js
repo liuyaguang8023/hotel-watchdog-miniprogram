@@ -35,7 +35,14 @@ function request(path, options) {
           var body = res.data
           // 新统一响应格式: { code, message, data, meta }
           if (body && typeof body.code !== 'undefined' && body.code === 0) {
-            resolve(body.data)
+            // 将 meta 中的分页字段合并到 data 上，方便前端统一读取
+            var result = body.data || {}
+            if (body.meta) {
+              result.total = body.meta.total
+              result.has_more = body.meta.has_more
+              result.page = body.meta.page
+            }
+            resolve(result)
           } else if (body && body.code && body.code !== 0) {
             reject(new Error(body.message || '请求失败'))
           } else {
