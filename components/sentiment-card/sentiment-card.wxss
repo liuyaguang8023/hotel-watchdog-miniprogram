@@ -1,0 +1,82 @@
+.sentiment-card {
+  display: flex;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.sentiment-card:active {
+  opacity: 0.85;
+}
+
+/* 左侧语义色条 */
+.sentiment-card__bar {
+  width: 4px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.sentiment-card__bar--safety { background: var(--color-safety); }
+.sentiment-card__bar--hygiene { background: var(--color-hygiene); }
+.sentiment-card__bar--price { background: var(--color-price); }
+.sentiment-card__bar--positive { background: var(--color-positive); }
+
+/* 卡片主体 */
+.sentiment-card__body {
+  flex: 1;
+  padding: 14px 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 头部：酒店名 + 标签 */
+.sentiment-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sentiment-card__hotel {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 摘要 */
+.sentiment-card__summary {
+  font-size: 13px;
+  font-weight: 400;
+  color: #48484A;
+  line-height: 1.45;
+}
+
+/* 底栏：时间 + 来源 */
+.sentiment-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sentiment-card__time {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  flex-shrink: 0;
+}
+
+.sentiment-card__source {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
