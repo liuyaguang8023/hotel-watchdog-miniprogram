@@ -47,6 +47,11 @@ Page({
     // 位置
     currentLocation: null,
     hasPreciseLocation: false,
+    currentCity: '',
+    citySelectorVisible: false,
+    allCities: [],
+    filteredCities: [],
+    citySearchKeyword: '',
 
     // 搜索建议
     recentSearches: [],
@@ -90,10 +95,13 @@ Page({
 
     // 同步位置信息
     var loc = app.globalData.currentLocation
+    var currentCity = app.globalData.currentCity || ''
     this.setData({
       currentLocation: loc || null,
-      hasPreciseLocation: !!(loc && loc.precise)
+      hasPreciseLocation: !!(loc && loc.precise),
+      currentCity: currentCity
     })
+    this._buildCityList()
 
     // 加载搜索历史
     this._loadRecentSearches()
@@ -106,6 +114,57 @@ Page({
 
   onShow() {
     this._loadRecentSearches()
+    var city = app.globalData.currentCity || ''
+    if (city !== this.data.currentCity) {
+      this.setData({ currentCity: city })
+      this._buildCityList()
+    }
+  },
+
+  _buildCityList() {
+    var cities = (app.globalData.hotCities || []).map(function (c) {
+      return { name: c.name, selected: false }
+    })
+    var currentCity = this.data.currentCity
+    if (currentCity) {
+      cities.forEach(function (c) {
+        if (c.name === currentCity) c.selected = true
+      })
+    }
+    this.setData({ allCities: cities, filteredCities: cities })
+  },
+
+  // ========================================
+  // 城市选择
+  // ========================================
+  onOpenCitySelector() {
+    this.setData({
+      citySelectorVisible: true,
+      filteredCities: this.data.allCities,
+      citySearchKeyword: ''
+    })
+  },
+
+  onCloseCitySelector() {
+    this.setData({ citySelectorVisible: false })
+  },
+
+  onCitySearchInput(e) {
+    var keyword = e.detail.value.trim()
+    var filtered = this.data.allCities
+    if (keyword) {
+      filtered = this.data.allCities.filter(function (c) {
+        return c.name.indexOf(keyword) !== -1
+      })
+    }
+    this.setData({ citySearchKeyword: keyword, filteredCities: filtered })
+  },
+
+  onSelectSearchCity(e) {
+    var city = e.currentTarget.dataset.city
+    this.setData({ currentCity: city, citySelectorVisible: false })
+    app.globalData.currentCity = city
+    this._buildCityList()
   },
 
   // ========================================

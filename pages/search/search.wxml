@@ -1,10 +1,17 @@
 <view class="page">
   <!-- ============================================
-       搜索栏：可编辑输入 + 右搜索按钮
+       搜索栏：城市标签 + 输入 + 搜索按钮
        ============================================ -->
   <view class="search-header">
     <view class="search-header__input-box {{searchFocused ? 'search-header__input-box--focused' : ''}}">
-      <text class="search-header__search-icon">🔍</text>
+      <view wx:if="{{currentCity}}" class="search-city" bind:tap="onOpenCitySelector">
+        <text class="search-city__text">{{currentCity}}</text>
+        <text class="search-city__arrow">▼</text>
+      </view>
+      <view wx:else class="search-city search-city--empty" bind:tap="onOpenCitySelector">
+        <text class="search-city__text">全国</text>
+      </view>
+      <view class="search-divider"></view>
       <input
         class="search-header__input"
         type="text"
@@ -175,6 +182,41 @@
     <text class="empty-title">未查询到相关舆情信息</text>
     <text class="empty-desc">此结果仅反映公开舆情数据，不代表酒店无风险。请尝试更换搜索关键词或筛选条件。</text>
   </view>
+
+  <!-- ============================================
+       城市选择面板
+       ============================================ -->
+  <bottom-sheet
+    visible="{{citySelectorVisible}}"
+    title="选择城市"
+    bind:close="onCloseCitySelector"
+  >
+    <view class="city-panel">
+      <view class="city-panel__search">
+        <input
+          class="city-panel__input"
+          value="{{citySearchKeyword}}"
+          placeholder="搜索城市..."
+          bindinput="onCitySearchInput"
+        />
+      </view>
+      <view wx:if="{{filteredCities.length > 0}}" class="city-panel__list">
+        <view
+          wx:for="{{filteredCities}}"
+          wx:key="name"
+          class="city-panel__item {{currentCity === item.name ? 'city-panel__item--active' : ''}}"
+          bind:tap="onSelectSearchCity"
+          data-city="{{item.name}}"
+        >
+          <text>{{item.name}}</text>
+          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">✓</text>
+        </view>
+      </view>
+      <view wx:else class="city-panel__empty">
+        <text>未找到匹配的城市</text>
+      </view>
+    </view>
+  </bottom-sheet>
 
   <!-- ============================================
        排序面板（底部弹出）

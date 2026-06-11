@@ -3,12 +3,20 @@ const app = getApp()
 
 Page({
   data: {
+    // 位置
     currentCity: '',
     hasPreciseLocation: false,
     citySelectorVisible: false,
     allCities: [],
     filteredCities: [],
-    citySearchKeyword: ''
+    citySearchKeyword: '',
+    // 搜索面板
+    searchVisible: false,
+    searchKeyword: '',
+    searchFocus: false,
+    // 建议
+    hotBrands: [],
+    recentSearches: []
   },
 
   onLoad() {
@@ -16,9 +24,11 @@ Page({
     var city = app.globalData.currentCity || ''
     this.setData({
       currentCity: city,
-      hasPreciseLocation: !!(loc && loc.precise)
+      hasPreciseLocation: !!(loc && loc.precise),
+      hotBrands: (app.globalData.hotBrands || []).slice(0, 8)
     })
     this._buildCityList()
+    this._loadRecent()
   },
 
   onShow() {
@@ -31,6 +41,12 @@ Page({
         hasPreciseLocation: !!(loc && loc.precise)
       })
     }
+    this._loadRecent()
+  },
+
+  _loadRecent() {
+    var recent = wx.getStorageSync('recentSearches') || []
+    this.setData({ recentSearches: recent })
   },
 
   _buildCityList() {
@@ -46,10 +62,68 @@ Page({
     this.setData({ allCities: cities, filteredCities: cities })
   },
 
-  onGoSearch() {
-    wx.navigateTo({ url: '/pages/search/search' })
+  // ========================================
+  // 搜索面板
+  // ========================================
+  onOpenSearch() {
+    this.setData({
+      searchVisible: true,
+      searchFocus: true,
+      searchKeyword: ''
+    })
   },
 
+  onCloseSearch() {
+    this.setData({ searchVisible: false, searchFocus: false })
+  },
+
+  onSearchInput(e) {
+    this.setData({ searchKeyword: e.detail.value })
+  },
+
+  onClearKeyword() {
+    this.setData({ searchKeyword: '', searchFocus: true })
+  },
+
+  onSearchConfirm() {
+    var kw = this.data.searchKeyword.trim()
+    if (!kw) return
+    this._saveRecent(kw)
+    this.setData({ searchVisible: false, searchFocus: false })
+    wx.navigateTo({ url: '/pages/search/search?keyword=' + encodeURIComponent(kw) })
+  },
+
+  onTapRecent(e) {
+    var kw = e.currentTarget.dataset.keyword
+    this._saveRecent(kw)
+    this.setData({ searchVisible: false, searchFocus: false })
+    wx.navigateTo({ url: '/pages/search/search?keyword=' + encodeURIComponent(kw) })
+  },
+
+  onTapBrand(e) {
+    var brand = e.currentTarget.dataset.brand
+    this._saveRecent(brand)
+    this.setData({ searchVisible: false, searchFocus: false })
+    wx.navigateTo({ url: '/pages/search/search?keyword=' + encodeURIComponent(brand) })
+  },
+
+  onClearHistory() {
+    wx.removeStorageSync('recentSearches')
+    this.setData({ recentSearches: [] })
+  },
+
+  _saveRecent(keyword) {
+    var searches = wx.getStorageSync('recentSearches') || []
+    searches = searches.filter(function (item) { return item !== keyword })
+    searches.unshift(keyword)
+    searches = searches.slice(0, 10)
+    wx.setStorageSync('recentSearches', searches)
+    this.setData({ recentSearches: searches })
+  },
+
+  // ========================================
+  // 位置
+  // ========================================
   onOpenCitySelector() {
     this.setData({
       citySelectorVisible: true,
@@ -75,10 +149,7 @@ Page({
 
   onSelectCity(e) {
     var city = e.currentTarget.dataset.city
-    this.setData({
-      currentCity: city,
-      citySelectorVisible: false
-    })
+    this.setData({ currentCity: city, citySelectorVisible: false })
     app.globalData.currentCity = city
     this._buildCityList()
   },
@@ -87,19 +158,10 @@ Page({
     var that = this
     location.requestPreciseLocation()
       .then(function (data) {
-        var loc = {
-          lat: data.lat, lng: data.lng,
-          city: data.city || '',
-          province: data.province || '',
-          precise: true
-        }
+        var loc = { lat: data.lat, lng: data.lng, city: data.city || '', province: data.province || '', precise: true }
         app.globalData.currentLocation = loc
         if (data.city) app.globalData.currentCity = data.city
-        that.setData({
-          hasPreciseLocation: true,
-          currentCity: data.city || that.data.currentCity,
-          citySelectorVisible: false
-        })
+        that.setData({ hasPreciseLocation: true, currentCity: data.city || that.data.currentCity, citySelectorVisible: false })
         that._buildCityList()
       })
       .catch(function (err) {

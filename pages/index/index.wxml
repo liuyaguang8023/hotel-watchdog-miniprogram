@@ -2,7 +2,7 @@
   <view class="header">
     <text class="header-brand">住了么</text>
     <text class="header-tagline">酒店风险早知道</text>
-    <view class="header-search" bind:tap="onGoSearch">
+    <view class="header-search" bind:tap="onOpenSearch">
       <view catch:tap="onOpenCitySelector" wx:if="{{currentCity}}" class="search-city">
         <text class="search-city__text">{{currentCity}}</text>
         <text class="search-city__arrow">▼</text>
@@ -15,6 +15,74 @@
       <text class="header-search__placeholder">搜索酒店名称或品牌</text>
     </view>
   </view>
+
+  <!-- 搜索面板 -->
+  <bottom-sheet
+    visible="{{searchVisible}}"
+    title=""
+    bind:close="onCloseSearch"
+  >
+    <view class="search-panel">
+      <!-- 搜索栏 -->
+      <view class="search-panel__bar">
+        <view class="search-panel__input-box">
+          <view class="search-panel__icon"></view>
+          <input
+            class="search-panel__input"
+            value="{{searchKeyword}}"
+            placeholder="搜索酒店名称或品牌"
+            placeholder-style="color:#AEAEB2;"
+            focus="{{searchFocus}}"
+            bindinput="onSearchInput"
+            bindconfirm="onSearchConfirm"
+            confirm-type="search"
+          />
+          <view
+            wx:if="{{searchKeyword}}"
+            class="search-panel__clear"
+            bind:tap="onClearKeyword"
+          >✕</view>
+        </view>
+        <text class="search-panel__cancel" bind:tap="onCloseSearch">取消</text>
+      </view>
+
+      <!-- 搜索建议 -->
+      <view class="search-panel__body">
+        <!-- 最近搜索 -->
+        <view wx:if="{{recentSearches.length > 0 && !searchKeyword}}" class="sp-section">
+          <view class="sp-section__head">
+            <text class="sp-section__title">最近搜索</text>
+            <text class="sp-section__action" bind:tap="onClearHistory">清空</text>
+          </view>
+          <view class="sp-tags">
+            <text
+              wx:for="{{recentSearches}}"
+              wx:key="*this"
+              class="sp-tag sp-tag--history"
+              bind:tap="onTapRecent"
+              data-keyword="{{item}}"
+            >{{item}}</text>
+          </view>
+        </view>
+
+        <!-- 热门品牌 -->
+        <view wx:if="{{!searchKeyword}}" class="sp-section">
+          <view class="sp-section__head">
+            <text class="sp-section__title">热门品牌</text>
+          </view>
+          <view class="sp-tags">
+            <text
+              wx:for="{{hotBrands}}"
+              wx:key="name"
+              class="sp-tag sp-tag--brand"
+              bind:tap="onTapBrand"
+              data-brand="{{item.name}}"
+            >{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </bottom-sheet>
 
   <!-- 城市选择面板 -->
   <bottom-sheet
