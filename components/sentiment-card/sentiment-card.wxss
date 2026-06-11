@@ -53,7 +53,7 @@
 .sentiment-card__summary {
   font-size: 13px;
   font-weight: 400;
-  color: #48484A;
+  color: var(--color-text-summary);
   line-height: 1.45;
 }
 

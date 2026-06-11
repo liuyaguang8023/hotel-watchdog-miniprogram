@@ -7,8 +7,8 @@ page {
   /* ========================================
    * 1. 字体族
    * ======================================== */
-  --font-display: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-  --font-mono: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
+  --font-family-base: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-family-mono: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
 
   /* ========================================
    * 2. 品牌/动作色
@@ -23,6 +23,7 @@ page {
   --color-text-primary: #1D1D1F;
   --color-text-secondary: #86868B;
   --color-text-tertiary: #AEAEB2;
+  --color-text-summary: #48484A;
   --color-surface: #FFFFFF;
   --color-surface-page: #F5F5F7;
   --color-border: #E5E5EA;
@@ -48,14 +49,14 @@ page {
   /* ========================================
    * 6. 字体层级
    * ======================================== */
-  --font-hero: 600 24px/1.2 var(--font-display);
-  --font-display: 600 22px/1.3 var(--font-display);
-  --font-title: 600 17px/1.35 var(--font-display);
-  --font-card-title: 600 15px/1.35 var(--font-display);
-  --font-body: 400 14px/1.5 var(--font-display);
-  --font-caption: 400 13px/1.5 var(--font-display);
-  --font-tag: 400 11px/1.4 var(--font-display);
-  --font-nano: 600 11px/1.4 var(--font-display);
+  --font-hero: 600 24px/1.2 var(--font-family-base);
+  --font-heading: 600 22px/1.3 var(--font-family-base);
+  --font-title: 600 17px/1.35 var(--font-family-base);
+  --font-card-title: 600 15px/1.35 var(--font-family-base);
+  --font-body: 400 14px/1.5 var(--font-family-base);
+  --font-caption: 400 13px/1.5 var(--font-family-base);
+  --font-tag: 400 11px/1.4 var(--font-family-base);
+  --font-nano: 600 11px/1.4 var(--font-family-base);
 
   /* ========================================
    * 7. 间距系统 (基数 4px)

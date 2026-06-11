@@ -106,8 +106,9 @@ Page({
 
   _updateTime() {
     const now = new Date()
-    const min = now.getMinutes()
-    this.setData({ lastUpdateTime: min + '分钟前更新' })
+    const h = now.getHours().toString().padStart(2, '0')
+    const m = now.getMinutes().toString().padStart(2, '0')
+    this.setData({ lastUpdateTime: h + ':' + m + ' 更新' })
   },
 
   _formatTime(dateStr) {
@@ -262,7 +263,9 @@ Page({
       selectedRegion: [],
       regionDisplay: '地区',
       page: 1,
-      resultList: []
+      resultList: [],
+      categoryPanelVisible: false,
+      sortPanelVisible: false
     })
     this._performSearch()
   },

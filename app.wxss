@@ -8,7 +8,7 @@
 /* 页面级背景色 */
 page {
   background-color: var(--color-surface-page);
-  font-family: var(--font-display);
+  font-family: var(--font-family-base);
   font-size: 15px;
   color: var(--color-text-primary);
   line-height: 1.6;
