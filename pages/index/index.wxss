@@ -81,8 +81,17 @@
   border-radius: 1px; transform: rotate(45deg);
 }
 
+.home-search__input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
 .home-search__placeholder {
   font-size: 15px; color: var(--color-text-tertiary);
+  flex: 1;
 }
 
 /* ============================================
@@ -138,6 +147,14 @@
   width: 6px; height: 1.5px;
   background: var(--color-text-tertiary);
   border-radius: 1px; transform: rotate(45deg);
+}
+
+.sp-header__input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
 }
 
 .sp-header__keyword {
