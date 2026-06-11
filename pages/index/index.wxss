@@ -19,6 +19,11 @@
   padding: 0 24px;
 }
 
+.home-loc-wrap {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
 .home-loc {
   display: inline-flex;
   align-items: center;
@@ -30,8 +35,6 @@
   font-size: 13px;
   color: var(--color-accent);
   font-weight: 500;
-  margin-bottom: 8px;
-  align-self: flex-start;
 }
 
 .home-loc__text {
