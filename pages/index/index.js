@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const location = require('../../utils/location')
 
 const app = getApp()
 
@@ -9,6 +10,15 @@ Page({
     searchFocused: false,
     inputFocus: false,
     hasSearched: false,
+
+    // 位置
+    currentCity: '',
+    currentLocation: null,
+    hasPreciseLocation: false,
+    citySelectorVisible: false,
+    allCities: [],
+    filteredCities: [],
+    citySearchKeyword: '',
 
     // 快捷入口
     hotBrands: [],
@@ -47,21 +57,147 @@ Page({
   },
 
   onLoad() {
-    // 品牌来自远程 + 本地兜底
+    // 同步 globalData 中的位置信息
+    var loc = app.globalData.currentLocation
+    var city = app.globalData.currentCity || ''
     this.setData({
       hotBrands: (app.globalData.hotBrands || []).slice(0, 8),
       hotCities: (app.globalData.hotCities || []).slice(0, 8),
-      recentSearches: wx.getStorageSync('recentSearches') || []
+      recentSearches: wx.getStorageSync('recentSearches') || [],
+      currentCity: city,
+      currentLocation: loc || null,
+      hasPreciseLocation: !!(loc && loc.precise)
     })
+    this._buildCityList()
   },
 
   onShow() {
     // 每次显示时刷新最近搜索
-    const recent = wx.getStorageSync('recentSearches') || []
+    var recent = wx.getStorageSync('recentSearches') || []
     if (recent.length !== this.data.recentSearches.length ||
-        recent.some((v, i) => v !== this.data.recentSearches[i])) {
+        recent.some(function (v, i) { return v !== this.data.recentSearches[i] }.bind(this))) {
       this.setData({ recentSearches: recent })
     }
+    // 同步可能已在其他页面更新的位置
+    var loc = app.globalData.currentLocation
+    var city = app.globalData.currentCity || ''
+    if (city !== this.data.currentCity ||
+        !!(loc && loc.precise) !== this.data.hasPreciseLocation) {
+      this.setData({
+        currentCity: city,
+        currentLocation: loc || null,
+        hasPreciseLocation: !!(loc && loc.precise)
+      })
+    }
+  },
+
+  _buildCityList() {
+    var cities = (app.globalData.hotCities || []).map(function (c) {
+      return { name: c.name, selected: false }
+    })
+    var currentCity = this.data.currentCity
+    if (currentCity) {
+      cities.forEach(function (c) {
+        if (c.name === currentCity) {
+          c.selected = true
+        }
+      })
+    }
+    this.setData({ allCities: cities, filteredCities: cities })
+  },
+
+  // ========================================
+  // 位置
+  // ========================================
+  onOpenCitySelector() {
+    this.setData({
+      citySelectorVisible: true,
+      filteredCities: this.data.allCities,
+      citySearchKeyword: ''
+    })
+  },
+
+  onCloseCitySelector() {
+    this.setData({ citySelectorVisible: false })
+  },
+
+  onCitySearchInput(e) {
+    var keyword = e.detail.value.trim()
+    var filtered = this.data.allCities
+    if (keyword) {
+      filtered = this.data.allCities.filter(function (c) {
+        return c.name.indexOf(keyword) !== -1
+      })
+    }
+    this.setData({ citySearchKeyword: keyword, filteredCities: filtered })
+  },
+
+  onSelectCity(e) {
+    var city = e.currentTarget.dataset.city
+    this.setData({
+      currentCity: city,
+      searchCity: city,
+      citySelectorVisible: false,
+      hasSearched: true,
+      page: 1,
+      resultList: [],
+      totalCount: 0
+    })
+    app.globalData.currentCity = city
+    this._buildCityList()
+    this._performSearch()
+  },
+
+  onRequestPreciseLocation() {
+    var that = this
+    location.requestPreciseLocation()
+      .then(function (data) {
+        var loc = {
+          lat: data.lat,
+          lng: data.lng,
+          city: data.city || '',
+          province: data.province || '',
+          precise: true
+        }
+        app.globalData.currentLocation = loc
+        if (data.city) {
+          app.globalData.currentCity = data.city
+        }
+        that.setData({
+          currentLocation: loc,
+          hasPreciseLocation: true,
+          currentCity: data.city || that.data.currentCity,
+          citySelectorVisible: false,
+          hasSearched: true,
+          page: 1,
+          resultList: [],
+          totalCount: 0
+        })
+        that._buildCityList()
+        that._performSearch()
+      })
+      .catch(function (err) {
+        if (err.errMsg && err.errMsg.indexOf('auth deny') !== -1) {
+          wx.showToast({ title: '需要位置权限才能使用距离功能，请在设置中开启', icon: 'none', duration: 2500 })
+        } else if (err.errMsg && err.errMsg.indexOf('auth denied') !== -1) {
+          wx.showToast({ title: '需要位置权限才能使用距离功能，请在设置中开启', icon: 'none', duration: 2500 })
+        } else {
+          wx.showToast({ title: '获取位置失败，请重试', icon: 'none' })
+        }
+      })
+  },
+
+  onClearCityFilter() {
+    this.setData({
+      currentCity: '',
+      searchCity: '',
+      hasSearched: true,
+      page: 1,
+      resultList: [],
+      totalCount: 0
+    })
+    app.globalData.currentCity = ''
+    this._performSearch()
   },
 
   // ========================================
@@ -72,14 +208,13 @@ Page({
   },
 
   onSearchConfirm() {
-    const kw = this.data.searchKeyword.trim()
+    var kw = this.data.searchKeyword.trim()
     if (!kw) {
       wx.showToast({ title: '请输入酒店名称或品牌', icon: 'none' })
       return
     }
     this._saveSearchHistory(kw)
     this.setData({
-      searchCity: '',
       hasSearched: true,
       page: 1,
       resultList: [],
@@ -99,7 +234,6 @@ Page({
   onClearSearch() {
     this.setData({
       searchKeyword: '',
-      searchCity: '',
       hasSearched: false,
       resultList: [],
       totalCount: 0,
@@ -112,7 +246,7 @@ Page({
   // 情感筛选
   // ========================================
   onSelectCategory(e) {
-    const value = e.currentTarget.dataset.value
+    var value = e.currentTarget.dataset.value
     this.setData({
       activeCategory: value,
       hasSearched: true,
@@ -127,7 +261,7 @@ Page({
   // 品牌 / 城市快捷入口
   // ========================================
   onTapBrand(e) {
-    const brand = e.currentTarget.dataset.brand
+    var brand = e.currentTarget.dataset.brand
     this.setData({
       searchKeyword: brand,
       hasSearched: true,
@@ -140,16 +274,17 @@ Page({
   },
 
   onTapCity(e) {
-    const city = e.currentTarget.dataset.city
-    // 设置城市后直接搜索，不清空 keyword（品牌+城市可组合）
+    var city = e.currentTarget.dataset.city
     this.setData({
       searchKeyword: '',
       searchCity: city,
+      currentCity: city,
       hasSearched: true,
       page: 1,
       resultList: [],
       totalCount: 0
     })
+    app.globalData.currentCity = city
     this._performSearch()
   },
 
@@ -157,7 +292,7 @@ Page({
   // 最近搜索
   // ========================================
   onTapRecent(e) {
-    const keyword = e.currentTarget.dataset.keyword
+    var keyword = e.currentTarget.dataset.keyword
     this.setData({
       searchKeyword: keyword,
       hasSearched: true,
@@ -181,8 +316,8 @@ Page({
   },
 
   onSelectSort(e) {
-    const value = e.currentTarget.dataset.value
-    const option = this.data.sortOptions.find(o => o.value === value)
+    var value = e.currentTarget.dataset.value
+    var option = this.data.sortOptions.find(function (o) { return o.value === value })
     this.setData({
       activeSort: value,
       sortLabel: option ? option.label : '排序',
@@ -201,7 +336,7 @@ Page({
   // 结果页
   // ========================================
   onTapResult(e) {
-    const id = e.currentTarget.dataset.id
+    var id = e.currentTarget.dataset.id
     if (id) {
       wx.navigateTo({ url: '/pages/detail/detail?id=' + id })
     }
@@ -220,7 +355,7 @@ Page({
     if (append === undefined) append = false
     this.setData({ loading: true })
 
-    const params = {
+    var params = {
       keyword: this.data.searchKeyword,
       page: this.data.page
     }
@@ -237,9 +372,15 @@ Page({
       params.sort = this.data.activeSort
     }
 
+    // 传入定位坐标
+    if (this.data.currentLocation && this.data.currentLocation.lat != null) {
+      params.lat = this.data.currentLocation.lat
+      params.lng = this.data.currentLocation.lng
+    }
+
     api.searchHotels(params)
-      .then(data => {
-        const newItems = this._transformResultItems(data.items || [])
+      .then(function (data) {
+        var newItems = this._transformResultItems(data.items || [])
         this.setData({
           loading: false,
           resultList: append
@@ -248,34 +389,56 @@ Page({
           totalCount: data.total || (data.meta ? data.meta.total : 0) || 0,
           hasMore: data.has_more || (data.meta ? data.meta.has_more : false) || false
         })
-      })
-      .catch(err => {
+      }.bind(this))
+      .catch(function (err) {
         console.error('搜索失败:', err)
         this.setData({ loading: false })
         wx.showToast({ title: err.message || '搜索失败，请重试', icon: 'none' })
-      })
+      }.bind(this))
   },
 
   _transformResultItems(hotels) {
-    const tagClassMap = { '安全': 'tag-safety', '卫生': 'tag-hygiene', '价格': 'tag-price', '正面': 'tag-positive' }
-    return (hotels || []).map(hotel => ({
-      id: hotel.id,
-      name: hotel.name,
-      brand: hotel.brand,
-      city: hotel.city,
-      sentiment_tags: (hotel.sentiment_tags || []).map(function(t) {
-        return { label: t, cls: tagClassMap[t] || 'tag-default' }
-      }),
-      sentiment_count: hotel.sentiment_count || 0,
-    }))
+    var tagClassMap = { '安全': 'tag-safety', '卫生': 'tag-hygiene', '价格': 'tag-price', '正面': 'tag-positive' }
+    var self = this
+    return (hotels || []).map(function (hotel) {
+      var item = {
+        id: hotel.id,
+        name: hotel.name,
+        brand: hotel.brand,
+        city: hotel.city,
+        sentiment_tags: (hotel.sentiment_tags || []).map(function (t) {
+          return { label: t, cls: tagClassMap[t] || 'tag-default' }
+        }),
+        sentiment_count: hotel.sentiment_count || 0,
+        distance: null,
+        distanceText: ''
+      }
+      // 设置距离：优先使用后端返回值，其次客户端计算
+      if (hotel.distance != null) {
+        item.distance = hotel.distance
+        item.distanceText = location.formatDistance(hotel.distance)
+      } else if (self.data.currentLocation && hotel.lat != null && hotel.lng != null) {
+        var dist = location.calcDistance(
+          self.data.currentLocation.lat,
+          self.data.currentLocation.lng,
+          hotel.lat,
+          hotel.lng
+        )
+        if (dist != null) {
+          item.distance = dist
+          item.distanceText = location.formatDistance(dist)
+        }
+      }
+      return item
+    })
   },
 
   // ========================================
   // 搜索历史
   // ========================================
   _saveSearchHistory(keyword) {
-    let searches = wx.getStorageSync('recentSearches') || []
-    searches = searches.filter(item => item !== keyword)
+    var searches = wx.getStorageSync('recentSearches') || []
+    searches = searches.filter(function (item) { return item !== keyword })
     searches.unshift(keyword)
     searches = searches.slice(0, 8)
     wx.setStorageSync('recentSearches', searches)
