@@ -82,6 +82,17 @@ Page({
         }
 
         var timeline = (data.sentiments || []).map(function(s) {
+          var influence = s.influence || 0
+          var influenceDisplay = ''
+          if (influence > 0) {
+            if (influence >= 10000) {
+              influenceDisplay = (influence / 10000).toFixed(1) + 'w'
+            } else if (influence >= 1000) {
+              influenceDisplay = (influence / 1000).toFixed(1) + 'k'
+            } else {
+              influenceDisplay = String(influence)
+            }
+          }
           return {
             id: s.id,
             date: s.publishedAt || '',
@@ -92,7 +103,8 @@ Page({
             sourceIcon: iconMap[s.source] || '📎',
             sourceUrl: s.sourceUrl || '',
             author: s.author || '',
-            influence: s.influence || 0
+            influence: influence,
+            influenceDisplay: influenceDisplay
           }
         })
 

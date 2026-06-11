@@ -44,7 +44,7 @@
           <text class="timeline-summary">{{item.summary}}</text>
           <view class="timeline-meta">
             <text>{{item.sourceIcon}} {{item.source}}</text>
-            <text wx:if="{{item.influence > 0}}">影响力 {{item.influence >= 1000 ? (item.influence >= 10000 ? (item.influence / 10000).toFixed(1) + 'w' : (item.influence / 1000).toFixed(1) + 'k') : item.influence}}</text>
+            <text wx:if="{{item.influenceDisplay}}">影响力 {{item.influenceDisplay}}</text>
           </view>
           <view
             wx:if="{{item.sourceUrl}}"
