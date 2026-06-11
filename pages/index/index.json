@@ -3,6 +3,6 @@
     "bottom-sheet": "../../components/bottom-sheet/bottom-sheet"
   },
   "navigationBarTitleText": "住了么",
-  "navigationBarBackgroundColor": "#1D1D1F",
-  "navigationBarTextStyle": "white"
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black"
 }
