@@ -8,7 +8,7 @@
     <text class="sentiment-card__summary text-ellipsis-2">{{sentiment.summary}}</text>
     <view class="sentiment-card__footer">
       <text class="sentiment-card__time">{{sentiment.publishTime}}{{sentiment.city && compact ? ' · ' + sentiment.city : ''}}</text>
-      <text class="sentiment-card__source">{{sentiment.sourceIcon}} {{sentiment.source}}</text>
+      <text class="sentiment-card__source">{{sentiment.source}}</text>
     </view>
   </view>
 </view>

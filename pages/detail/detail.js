@@ -76,10 +76,6 @@ Page({
 
         var catMap = { negative: 'safety', neutral: 'price', positive: 'positive' }
         var labelMap = { negative: '负面', neutral: '中性', positive: '正面' }
-        var iconMap = {
-          '微博': '🐦', '小红书': '📕', '抖音': '🎵', '黑猫投诉': '📱',
-          '大众点评': '🍽', '携程': '📘', '美团': '🟢', '飞猪': '🐷'
-        }
 
         var timeline = (data.sentiments || []).map(function(s) {
           var influence = s.influence || 0
@@ -100,7 +96,6 @@ Page({
             categoryLabel: labelMap[s.sentiment] || s.sentiment,
             summary: s.summary || s.title || '',
             source: s.source || '公开平台',
-            sourceIcon: iconMap[s.source] || '📎',
             sourceUrl: s.sourceUrl || '',
             author: s.author || '',
             influence: influence,

@@ -9,7 +9,6 @@ Component({
         categoryLabel: '安全',
         summary: '',
         source: '',
-        sourceIcon: '📎',
         publishTime: '',
         city: '',
         influence: 0

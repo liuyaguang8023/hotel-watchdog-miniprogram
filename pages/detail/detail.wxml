@@ -7,7 +7,7 @@
         <text wx:if="{{hotel.brand}}" class="hotel-info__tag">{{hotel.brand}}</text>
         <text wx:if="{{hotel.city}}" class="hotel-info__tag">{{hotel.city}}</text>
       </view>
-      <text wx:if="{{hotel.address}}" class="hotel-info__address">📍 {{hotel.address}}</text>
+      <text wx:if="{{hotel.address}}" class="hotel-info__address">{{hotel.address}}</text>
     </view>
 
     <!-- 统计 -->
@@ -43,7 +43,7 @@
           </view>
           <text class="timeline-summary">{{item.summary}}</text>
           <view class="timeline-meta">
-            <text>{{item.sourceIcon}} {{item.source}}</text>
+            <text>{{item.source}}</text>
             <text wx:if="{{item.influenceDisplay}}">影响力 {{item.influenceDisplay}}</text>
           </view>
           <view

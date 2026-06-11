@@ -1,7 +1,7 @@
 <view class="empty-state">
   <!-- 灰色圆形图标区域 -->
   <view class="empty-state__icon">
-    <text class="empty-state__icon-text">🔍</text>
+    <view class="empty-state__icon-graphic"></view>
   </view>
 
   <!-- 主标题 -->

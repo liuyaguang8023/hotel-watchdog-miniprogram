@@ -35,9 +35,25 @@
 }
 
 .home-search__icon {
-  font-size: 16px;
-  line-height: 1;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-text-tertiary);
+  border-radius: 50%;
+  position: relative;
   flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.home-search__icon::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: -3px;
+  width: 6px;
+  height: 2px;
+  background: var(--color-text-tertiary);
+  border-radius: 1px;
+  transform: rotate(45deg);
 }
 
 .home-search__placeholder {
@@ -156,8 +172,24 @@
 }
 
 .search-bar__icon {
-  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--color-text-tertiary);
+  border-radius: 50%;
+  position: relative;
   flex-shrink: 0;
+}
+
+.search-bar__icon::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: -2.5px;
+  width: 5px;
+  height: 1.5px;
+  background: var(--color-text-tertiary);
+  border-radius: 1px;
+  transform: rotate(45deg);
 }
 
 .search-bar__input {

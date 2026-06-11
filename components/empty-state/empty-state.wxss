@@ -19,9 +19,24 @@
   margin-bottom: 16px;
 }
 
-.empty-state__icon-text {
-  font-size: 24px;
-  line-height: 1;
+.empty-state__icon-graphic {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-text-tertiary);
+  border-radius: 50%;
+  position: relative;
+}
+
+.empty-state__icon-graphic::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  width: 8px;
+  height: 2px;
+  background: var(--color-text-tertiary);
+  border-radius: 1px;
+  transform: rotate(45deg);
 }
 
 /* 主标题 */

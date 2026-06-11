@@ -82,11 +82,6 @@ Page({
     const labelMap = {
       safety: '安全', hygiene: '卫生', price: '价格', positive: '正面'
     }
-    const iconMap = {
-      '微博': '🐦', '小红书': '📕', '抖音': '🎵', '黑猫投诉': '📱',
-      '大众点评': '🍽', '携程': '📘', '美团': '🟢', '飞猪': '🐷'
-    }
-
     return (rawItems || []).map((s, i) => {
       const cat = categoryMap[s.sentiment] || 'safety'
       const sourceName = s.source || '公开平台'
@@ -97,7 +92,6 @@ Page({
         categoryLabel: s.sentiment_label || labelMap[cat] || cat,
         summary: s.summary || s.title || '',
         source: sourceName,
-        sourceIcon: iconMap[sourceName] || '📎',
         publishTime: this._formatTime(s.published_at || s.created_at),
         city: s.city || ''
       }
@@ -340,11 +334,6 @@ Page({
   },
 
   _transformResultItems(hotels) {
-    const iconMap = {
-      '微博': '🐦', '小红书': '📕', '抖音': '🎵', '黑猫投诉': '📱',
-      '大众点评': '🍽', '携程': '📘', '美团': '🟢', '飞猪': '🐷'
-    }
-
     const items = []
     hotels.forEach(hotel => {
       if (hotel.tags && hotel.tags.length > 0) {
@@ -356,7 +345,6 @@ Page({
             categoryLabel: tag.label || '舆情',
             summary: hotel.name + ' — ' + (tag.label || '存在舆情记录'),
             source: hotel.source || '公开平台',
-            sourceIcon: iconMap[hotel.source] || '📎',
             publishTime: '',
             city: hotel.address ? hotel.address.slice(0, 3) : ''
           })
@@ -369,7 +357,6 @@ Page({
           categoryLabel: '舆情',
           summary: hotel.name + ' 共有' + (hotel.violationCount || 0) + '条舆情记录',
           source: hotel.source || '公开平台',
-          sourceIcon: iconMap[hotel.source] || '📎',
           publishTime: '',
           city: hotel.address ? hotel.address.slice(0, 3) : ''
         })
