@@ -2,7 +2,7 @@
   <!-- 搜索栏 -->
   <view class="search-header">
     <view class="brand-row">
-      <text class="brand-name">舆情监控</text>
+      <text class="brand-name">住了么</text>
       <text class="brand-sub">酒店风险早知道</text>
     </view>
     <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
