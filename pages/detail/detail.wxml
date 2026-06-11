@@ -5,38 +5,65 @@
       <text class="header-name">{{hotel.name}}</text>
       <view class="header-meta">
         <text wx:if="{{hotel.city}}" class="header-meta__item">{{hotel.city}}</text>
-        <text wx:if="{{hotel.brand}}" class="header-dot">·</text>
+        <text wx:if="{{hotel.brand}}" class="header-meta__sep">·</text>
         <text wx:if="{{hotel.brand}}" class="header-meta__item">{{hotel.brand}}</text>
-        <text wx:if="{{hotel.address}}" class="header-dot">·</text>
-        <text wx:if="{{hotel.address}}" class="header-meta__item header-meta__address">{{hotel.address}}</text>
+        <text wx:if="{{hotel.distanceText}}" class="header-meta__sep">·</text>
+        <text wx:if="{{hotel.distanceText}}" class="header-meta__distance">{{hotel.distanceText}}</text>
       </view>
-      <view class="header-summary">
-        <text class="header-summary__num">{{timeline.length}}</text>
-        <text class="header-summary__label">条舆情记录</text>
+      <view wx:if="{{hotel.address}}" class="header-address">
+        <text class="header-address__text">{{hotel.address}}</text>
+      </view>
+
+      <!-- 舆情统计条 -->
+      <view class="stats-bar">
+        <view class="stats-item">
+          <view class="stats-item__bar stats-item__bar--negative" style="width: {{stats.total > 0 ? stats.negative / stats.total * 100 : 0}}%;"></view>
+          <text class="stats-item__label">负面</text>
+          <text class="stats-item__num">{{stats.negative}}</text>
+        </view>
+        <view class="stats-item">
+          <view class="stats-item__bar stats-item__bar--neutral" style="width: {{stats.total > 0 ? stats.neutral / stats.total * 100 : 0}}%;"></view>
+          <text class="stats-item__label">中性</text>
+          <text class="stats-item__num">{{stats.neutral}}</text>
+        </view>
+        <view class="stats-item">
+          <view class="stats-item__bar stats-item__bar--positive" style="width: {{stats.total > 0 ? stats.positive / stats.total * 100 : 0}}%;"></view>
+          <text class="stats-item__label">正面</text>
+          <text class="stats-item__num">{{stats.positive}}</text>
+        </view>
       </view>
     </view>
 
     <!-- 时间线 -->
-    <view class="timeline">
-      <view
-        wx:for="{{timeline}}"
-        wx:key="id"
-        class="timeline-item"
-      >
-        <view class="timeline-node">
-          <view class="timeline-dot"></view>
-          <view wx:if="{{index < timeline.length - 1}}" class="timeline-line"></view>
-        </view>
-        <view class="timeline-body">
-          <view class="timeline-body__row">
-            <text class="timeline-body__date">{{item.date}}</text>
-            <text class="timeline-body__source">{{item.source}}</text>
-          </view>
-          <text class="timeline-body__text">{{item.summary}}</text>
-        </view>
-      </view>
+    <view class="section">
+      <text class="section-title">舆情时间线</text>
+      <text class="section-count">{{timeline.length}} 条记录</text>
+    </view>
 
-      <!-- 无记录 -->
+    <view class="timeline">
+      <block wx:for="{{timeline}}" wx:key="id">
+        <view class="tl-item">
+          <view class="tl-node">
+            <view class="tl-dot" style="background: {{item.dotColor}};"></view>
+            <view wx:if="{{index < timeline.length - 1}}" class="tl-line"></view>
+          </view>
+          <view class="tl-body">
+            <view class="tl-body__top">
+              <view class="tl-sentiment" style="background: {{item.dotBg}}; color: {{item.dotColor}};">
+                <text>{{item.sentimentLabel}}</text>
+              </view>
+              <text wx:if="{{item.categoryLabel}}" class="tl-category">{{item.categoryLabel}}</text>
+              <text wx:if="{{item.influenceDisplay}}" class="tl-influence">{{item.influenceDisplay}}热度</text>
+            </view>
+            <text class="tl-summary">{{item.summary}}</text>
+            <view class="tl-body__bottom">
+              <text class="tl-date">{{item.date}}</text>
+              <text class="tl-source">{{item.source}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
       <view wx:if="{{timeline.length === 0}}" class="empty-timeline">
         <text class="empty-timeline__text">暂无舆情记录</text>
       </view>
