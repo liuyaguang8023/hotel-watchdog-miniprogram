@@ -4,6 +4,7 @@ App({
     this.globalData.systemInfo = systemInfo
     // 从后台加载配置（品牌、城市列表等）
     this._loadRemoteConfig()
+    this._loadFuzzyLocation()
   },
 
   _loadRemoteConfig() {
@@ -33,9 +34,34 @@ App({
     })
   },
 
+  _loadFuzzyLocation() {
+    var location = require('./utils/location')
+    var that = this
+    location.getFuzzyCity()
+      .then(function (data) {
+        if (data.city) {
+          that.globalData.currentCity = data.city
+        }
+        if (data.lat != null && data.lng != null) {
+          that.globalData.currentLocation = {
+            lat: data.lat,
+            lng: data.lng,
+            city: data.city || '',
+            province: data.province || '',
+            precise: false
+          }
+        }
+      })
+      .catch(function () {
+        // 模糊定位失败不影响使用，用户可手动选城市
+      })
+  },
+
   globalData: {
     systemInfo: null,
     apiBaseUrl: 'http://127.0.0.1:8080',
+    currentCity: null,
+    currentLocation: null,
     hotCities: [
       { name: '北京', id: 'beijing' },
       { name: '上海', id: 'shanghai' },
