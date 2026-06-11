@@ -3,8 +3,53 @@
     <text class="header-brand">住了么</text>
     <text class="header-tagline">酒店风险早知道</text>
     <view class="header-search" bind:tap="onGoSearch">
+      <view catch:tap="onOpenCitySelector" wx:if="{{currentCity}}" class="search-city">
+        <text class="search-city__text">{{currentCity}}</text>
+        <text class="search-city__arrow">▼</text>
+      </view>
+      <view catch:tap="onOpenCitySelector" wx:else class="search-city search-city--empty">
+        <text class="search-city__text">全国</text>
+      </view>
+      <view class="search-divider"></view>
       <view class="header-search__icon"></view>
       <text class="header-search__placeholder">搜索酒店名称或品牌</text>
     </view>
   </view>
+
+  <!-- 城市选择面板 -->
+  <bottom-sheet
+    visible="{{citySelectorVisible}}"
+    title="选择城市"
+    bind:close="onCloseCitySelector"
+  >
+    <view class="city-panel">
+      <view class="city-panel__search">
+        <input
+          class="city-panel__input"
+          value="{{citySearchKeyword}}"
+          placeholder="搜索城市..."
+          bindinput="onCitySearchInput"
+        />
+      </view>
+      <view class="city-panel__locate" bind:tap="onRequestPreciseLocation">
+        <text class="city-panel__locate-text">使用当前位置</text>
+        <text class="city-panel__locate-hint">{{hasPreciseLocation ? '已精确定位' : '需授权位置权限'}}</text>
+      </view>
+      <view wx:if="{{filteredCities.length > 0}}" class="city-panel__list">
+        <view
+          wx:for="{{filteredCities}}"
+          wx:key="name"
+          class="city-panel__item {{currentCity === item.name ? 'city-panel__item--active' : ''}}"
+          bind:tap="onSelectCity"
+          data-city="{{item.name}}"
+        >
+          <text>{{item.name}}</text>
+          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">✓</text>
+        </view>
+      </view>
+      <view wx:else class="city-panel__empty">
+        <text>未找到匹配的城市</text>
+      </view>
+    </view>
+  </bottom-sheet>
 </view>
