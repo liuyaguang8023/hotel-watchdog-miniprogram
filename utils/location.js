@@ -57,7 +57,7 @@ function formatDistance(km) {
 function getFuzzyCity() {
   return new Promise(function (resolve, reject) {
     wx.getFuzzyLocation({
-      type: 'wgs84',
+      type: 'gcj02',
       success: function (res) {
         var api = require('./api')
         api.resolveLocation(res.latitude, res.longitude)

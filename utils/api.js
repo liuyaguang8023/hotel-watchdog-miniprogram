@@ -60,7 +60,7 @@ function request(path, options) {
 function buildQuery(params) {
   var parts = []
   for (var key in params) {
-    if (params.hasOwnProperty(key) && params[key] !== undefined && params[key] !== '' && params[key] !== 'all') {
+    if (params.hasOwnProperty(key) && params[key] !== undefined && params[key] !== null && params[key] !== '' && params[key] !== 'all') {
       parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(params[key]))
     }
   }
