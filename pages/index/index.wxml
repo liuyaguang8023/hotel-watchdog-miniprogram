@@ -4,13 +4,12 @@
     <text class="home-brand">住了么</text>
     <text class="home-tagline">酒店风险早知道</text>
     <view class="home-search" bind:tap="onOpenSearch">
-      <view catch:tap="onOpenCitySelector" wx:if="{{currentCity}}" class="home-search__city">
-        <text class="home-search__city-text">{{currentCity}}</text>
-        <text class="home-search__arrow">▼</text>
-      </view>
-      <view catch:tap="onOpenCitySelector" wx:else class="home-search__city home-search__city--empty">
-        <text class="home-search__city-text">全国</text>
-      </view>
+      <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
+        <view class="home-search__city">
+          <text class="home-search__city-text">{{regionDisplay}}</text>
+          <text class="home-search__arrow">▼</text>
+        </view>
+      </picker>
       <view class="home-search__divider"></view>
       <view class="home-search__icon"></view>
       <text class="home-search__placeholder">搜索酒店名称或品牌</text>
@@ -22,13 +21,12 @@
     <!-- 搜索栏 -->
     <view class="sp-header">
       <view class="sp-header__bar" bind:tap="onOpenSearch">
-        <view catch:tap="onOpenCitySelector" wx:if="{{currentCity}}" class="sp-header__city">
-          <text class="sp-header__city-text">{{currentCity}}</text>
-          <text class="sp-header__arrow">▼</text>
-        </view>
-        <view catch:tap="onOpenCitySelector" wx:else class="sp-header__city sp-header__city--empty">
-          <text class="sp-header__city-text">全国</text>
-        </view>
+        <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
+          <view class="sp-header__city">
+            <text class="sp-header__city-text">{{regionDisplay}}</text>
+            <text class="sp-header__arrow">▼</text>
+          </view>
+        </picker>
         <view class="sp-header__divider"></view>
         <view class="sp-header__icon"></view>
         <text class="sp-header__keyword">{{executedKeyword}}</text>
@@ -140,26 +138,6 @@
           </view>
         </view>
       </view>
-    </view>
-  </bottom-sheet>
-
-  <!-- 城市选择面板 -->
-  <bottom-sheet visible="{{citySelectorVisible}}" title="选择城市" bind:close="onCloseCitySelector">
-    <view class="city-panel">
-      <view class="city-panel__search">
-        <input class="city-panel__input" value="{{citySearchKeyword}}" placeholder="搜索城市..." bindinput="onCitySearchInput" />
-      </view>
-      <view class="city-panel__locate" bind:tap="onRequestPreciseLocation">
-        <text class="city-panel__locate-text">使用当前位置</text>
-        <text class="city-panel__locate-hint">{{hasPreciseLocation ? '已精确定位' : '需授权位置权限'}}</text>
-      </view>
-      <view wx:if="{{filteredCities.length > 0}}" class="city-panel__list">
-        <view wx:for="{{filteredCities}}" wx:key="name" class="city-panel__item {{currentCity === item.name ? 'city-panel__item--active' : ''}}" bind:tap="onSelectCity" data-city="{{item.name}}">
-          <text>{{item.name}}</text>
-          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">✓</text>
-        </view>
-      </view>
-      <view wx:else class="city-panel__empty"><text>未找到匹配的城市</text></view>
     </view>
   </bottom-sheet>
 

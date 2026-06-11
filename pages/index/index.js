@@ -8,10 +8,8 @@ Page({
     currentCity: '',
     hasPreciseLocation: false,
     currentLocation: null,
-    citySelectorVisible: false,
-    allCities: [],
-    filteredCities: [],
-    citySearchKeyword: '',
+    selectedRegion: [],
+    regionDisplay: '全国',
 
     // 搜索面板
     searchVisible: false,
@@ -55,7 +53,6 @@ Page({
       hotBrands: (app.globalData.hotBrands || []).slice(0, 8),
       hotCities: (app.globalData.hotCities || []).slice(0, 8)
     })
-    this._buildCityList()
     this._loadRecent()
   },
 
@@ -76,19 +73,6 @@ Page({
   _loadRecent() {
     var recent = wx.getStorageSync('recentSearches') || []
     this.setData({ recentSearches: recent })
-  },
-
-  _buildCityList() {
-    var cities = (app.globalData.hotCities || []).map(function (c) {
-      return { name: c.name, selected: false }
-    })
-    var currentCity = this.data.currentCity
-    if (currentCity) {
-      cities.forEach(function (c) {
-        if (c.name === currentCity) c.selected = true
-      })
-    }
-    this.setData({ allCities: cities, filteredCities: cities })
   },
 
   // ========================================
@@ -278,49 +262,21 @@ Page({
   },
 
   // ========================================
-  // 位置
+  // 地区选择
   // ========================================
-  onOpenCitySelector() {
-    this.setData({ citySelectorVisible: true, filteredCities: this.data.allCities, citySearchKeyword: '' })
-  },
-
-  onCloseCitySelector() {
-    this.setData({ citySelectorVisible: false })
-  },
-
-  onCitySearchInput(e) {
-    var keyword = e.detail.value.trim()
-    var filtered = this.data.allCities
-    if (keyword) {
-      filtered = this.data.allCities.filter(function (c) { return c.name.indexOf(keyword) !== -1 })
-    }
-    this.setData({ citySearchKeyword: keyword, filteredCities: filtered })
-  },
-
-  onSelectCity(e) {
-    var city = e.currentTarget.dataset.city
-    this.setData({ currentCity: city, citySelectorVisible: false })
+  onRegionChange(e) {
+    var region = e.detail.value   // [province, city, district]
+    var display = region.filter(function (r) { return r }).join(' ')
+    var city = region[1] || region[0] || ''
+    this.setData({
+      selectedRegion: region,
+      regionDisplay: display || '全国',
+      currentCity: city
+    })
     app.globalData.currentCity = city
-    this._buildCityList()
     if (this.data.hasSearched) {
       this.setData({ page: 1, resultList: [] })
       this._performSearch()
     }
   },
-
-  onRequestPreciseLocation() {
-    var that = this
-    location.requestPreciseLocation()
-      .then(function (data) {
-        var loc = { lat: data.lat, lng: data.lng, city: data.city || '', province: data.province || '', precise: true }
-        app.globalData.currentLocation = loc
-        if (data.city) app.globalData.currentCity = data.city
-        that.setData({ hasPreciseLocation: true, currentLocation: loc, currentCity: data.city || that.data.currentCity, citySelectorVisible: false })
-        that._buildCityList()
-      })
-      .catch(function (err) {
-        var msg = (err.errMsg && err.errMsg.indexOf('auth deny') !== -1) ? '需要位置权限才能使用距离功能，请在设置中开启' : '获取位置失败，请重试'
-        wx.showToast({ title: msg, icon: 'none', duration: 2500 })
-      })
-  }
 })
