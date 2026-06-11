@@ -7,56 +7,55 @@
   text-align: center;
 }
 
-/* 灰色圆形图标区域 — 64px */
+/* 圆形图标区域 */
 .empty-state__icon {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: #F0F0F4;
+  background: var(--color-surface-page);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .empty-state__icon-text {
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1;
 }
 
-/* 主标题 — 18px/600/#4A4A5A，行高 1.35 */
+/* 主标题 */
 .empty-state__title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  color: #4A4A5A;
+  color: var(--color-text-primary);
   line-height: 1.35;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
-/* 副标题 — fine-print: 13px/400/0.2px/#8E8E9A，行高 1.6 */
+/* 副标题 */
 .empty-state__desc {
   font-size: 13px;
   font-weight: 400;
-  color: #8E8E9A;
+  color: var(--color-text-secondary);
   line-height: 1.6;
-  letter-spacing: 0.2px;
-  max-width: 280px;
-  margin-bottom: 24px;
+  max-width: 260px;
+  margin-bottom: 20px;
 }
 
 /* 按钮区域 */
 .empty-state__action {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
-.btn-ghost {
+.empty-state .btn-ghost {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 36px;
   padding: 8px 16px;
   background: transparent;
-  color: #4A4A5A;
+  color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 500;
   border-radius: 8px;
@@ -64,6 +63,6 @@
   line-height: 1;
 }
 
-.btn-ghost:active {
-  background: #F0F0F4;
+.empty-state .btn-ghost:active {
+  background: var(--color-border-light);
 }
