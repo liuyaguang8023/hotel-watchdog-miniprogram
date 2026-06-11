@@ -1,68 +1,42 @@
 <view class="page">
-  <!-- 搜索栏 -->
-  <view class="search-header">
-    <view class="brand-row">
-      <text class="brand-name">住了么</text>
-      <text class="brand-sub">酒店风险早知道</text>
-    </view>
-    <view class="search-box {{searchFocused ? 'search-box--focused' : ''}}">
-      <view wx:if="{{currentCity}}" class="search-location" bind:tap="onOpenCitySelector">
-        <text class="search-location__text">{{currentCity}}</text>
-        <text class="search-location__arrow">▼</text>
-      </view>
-      <view wx:else class="search-location search-location--empty" bind:tap="onOpenCitySelector">
-        <text class="search-location__text">全国</text>
-      </view>
-      <view class="search-divider"></view>
-      <input
-        class="search-input"
-        value="{{searchKeyword}}"
-        placeholder="搜索酒店名称或品牌"
-        placeholder-style="color:#AEAEB2;"
-        focus="{{inputFocus}}"
-        bindinput="onSearchInput"
-        bindconfirm="onSearchConfirm"
-        bindfocus="onInputFocus"
-        bindblur="onInputBlur"
-      />
-      <view
-        wx:if="{{searchKeyword}}"
-        class="search-clear"
-        bind:tap="onClearSearch"
-      >✕</view>
+  <!-- 头部 -->
+  <view class="header">
+    <text class="header-tagline">酒店风险早知道</text>
+    <view class="header-search" bind:tap="onGoSearch">
+      <view class="header-search__icon"></view>
+      <text class="header-search__placeholder">搜索酒店名称或品牌</text>
     </view>
   </view>
 
-  <!-- 首页状态：未搜索时展示快捷入口 -->
-  <view wx:if="{{!hasSearched}}" class="home-content">
-    <!-- 风险类型筛选 -->
-    <view class="quick-section">
-      <view class="section-label">
-        <view class="label-dot label-dot--risk"></view>
-        <text>风险类型</text>
+  <!-- 内容区 -->
+  <view class="body">
+    <!-- 最近搜索 -->
+    <view wx:if="{{recentSearches.length > 0}}" class="section">
+      <view class="section-head">
+        <text class="section-head__title">最近搜索</text>
+        <text class="section-head__action" bind:tap="onClearHistory">清空</text>
       </view>
-      <view class="risk-chips">
+      <view class="tags">
         <text
-          wx:for="{{filterCategories}}"
-          wx:key="value"
-          class="risk-chip risk-chip--{{item.value}} {{activeCategory === item.value ? 'risk-chip--active' : ''}}"
-          bind:tap="onSelectCategory"
-          data-value="{{item.value}}"
-        >{{item.label}}</text>
+          wx:for="{{recentSearches}}"
+          wx:key="*this"
+          class="tag tag--recent"
+          bind:tap="onTapRecent"
+          data-keyword="{{item}}"
+        >{{item}}</text>
       </view>
     </view>
 
     <!-- 热门品牌 -->
-    <view class="quick-section">
-      <view class="section-label">
-        <view class="label-dot"></view>
-        <text>热门品牌</text>
+    <view class="section">
+      <view class="section-head">
+        <text class="section-head__title">热门品牌</text>
       </view>
-      <view class="quick-tags">
+      <view class="tags">
         <text
           wx:for="{{hotBrands}}"
           wx:key="name"
-          class="quick-tag quick-tag--brand"
+          class="tag tag--brand"
           bind:tap="onTapBrand"
           data-brand="{{item.name}}"
         >{{item.name}}</text>
@@ -70,184 +44,19 @@
     </view>
 
     <!-- 热门城市 -->
-    <view class="quick-section">
-      <view class="section-label">
-        <view class="label-dot label-dot--city"></view>
-        <text>热门城市</text>
+    <view class="section">
+      <view class="section-head">
+        <text class="section-head__title">热门城市</text>
       </view>
-      <view class="quick-tags">
+      <view class="tags">
         <text
           wx:for="{{hotCities}}"
           wx:key="name"
-          class="quick-tag quick-tag--city"
+          class="tag tag--city"
           bind:tap="onTapCity"
           data-city="{{item.name}}"
         >{{item.name}}</text>
       </view>
     </view>
-
-    <!-- 最近搜索 -->
-    <view wx:if="{{recentSearches.length > 0}}" class="quick-section">
-      <view class="section-label">
-        <view class="label-dot label-dot--recent"></view>
-        <text>最近搜索</text>
-        <text class="recent-clear" bind:tap="onClearHistory">清空</text>
-      </view>
-      <view class="quick-tags">
-        <text
-          wx:for="{{recentSearches}}"
-          wx:key="*this"
-          class="quick-tag quick-tag--recent"
-          bind:tap="onTapRecent"
-          data-keyword="{{item}}"
-        >{{item}}</text>
-      </view>
-    </view>
   </view>
-
-  <!-- 搜索结果状态 -->
-  <view wx:else class="search-content">
-    <!-- 风险类型筛选条（搜索后可切换） -->
-    <scroll-view class="filter-chips" scroll-x enhanced show-scrollbar="{{false}}">
-      <view
-        wx:for="{{filterCategories}}"
-        wx:key="value"
-        class="chip chip--{{item.value}} {{activeCategory === item.value ? 'chip--active' : ''}}"
-        bind:tap="onSelectCategory"
-        data-value="{{item.value}}"
-      >{{item.label}}</view>
-    </scroll-view>
-
-    <!-- 结果摘要 + 排序 -->
-    <view class="result-meta">
-      <text class="result-count">共 <text class="result-count--strong">{{totalCount}}</text> 条风险舆情</text>
-      <view class="sort-btn" bind:tap="onToggleSort">
-        <text>{{sortLabel}}</text>
-        <view class="sort-arrow"></view>
-      </view>
-    </view>
-
-    <!-- 加载中 -->
-    <view wx:if="{{loading && resultList.length === 0}}" class="loading-state">
-      <text class="loading-text">搜索中...</text>
-    </view>
-
-    <!-- 结果列表 -->
-    <view wx:elif="{{resultList.length > 0}}" class="result-list">
-      <view
-        wx:for="{{resultList}}"
-        wx:key="id"
-        class="result-card"
-        bind:tap="onTapResult"
-        data-id="{{item.id}}"
-      >
-        <view class="card-body">
-          <view class="card-header">
-            <text class="card-name">{{item.name}}</text>
-            <view class="card-risk-badge">
-              <text class="card-risk-num">{{item.sentiment_count || 0}}</text>
-              <text class="card-risk-label">条风险</text>
-            </view>
-          </view>
-          <view class="card-meta">
-            <text class="card-city">{{item.city || '——'}}</text>
-            <text wx:if="{{item.brand}}" class="card-brand">{{item.brand}}</text>
-            <text wx:if="{{item.distanceText}}" class="card-distance">{{item.distanceText}}</text>
-          </view>
-          <view wx:if="{{item.sentiment_tags && item.sentiment_tags.length > 0}}" class="card-tags">
-            <text
-              wx:for="{{item.sentiment_tags}}"
-              wx:key="label"
-              wx:for-item="tag"
-              class="card-tag {{tag.cls}}"
-            >{{tag.label}}</text>
-          </view>
-        </view>
-        <view class="card-arrow">›</view>
-      </view>
-
-      <view wx:if="{{loading}}" class="load-state">
-        <text class="loading-text">加载更多...</text>
-      </view>
-      <view wx:elif="{{hasMore}}" class="load-more" bind:tap="onLoadMore">
-        <text>加载更多</text>
-      </view>
-      <view wx:else class="load-end">
-        <text>已展示全部结果</text>
-      </view>
-    </view>
-
-    <!-- 空状态 -->
-    <view wx:else class="empty-wrap">
-      <view class="empty-icon"></view>
-      <text class="empty-title">没有找到相关酒店</text>
-      <text class="empty-desc">换个关键词试试，或尝试搜索酒店品牌名</text>
-      <view wx:if="{{hotBrands.length > 0}}" class="empty-suggestions">
-        <text
-          wx:for="{{hotBrands}}"
-          wx:key="name"
-          class="quick-tag quick-tag--brand"
-          bind:tap="onTapBrand"
-          data-brand="{{item.name}}"
-        >{{item.name}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 城市选择面板 -->
-  <bottom-sheet
-    visible="{{citySelectorVisible}}"
-    title="选择城市"
-    bind:close="onCloseCitySelector"
-  >
-    <view class="city-panel">
-      <view class="city-panel__search">
-        <input
-          class="city-panel__input"
-          value="{{citySearchKeyword}}"
-          placeholder="搜索城市..."
-          bindinput="onCitySearchInput"
-        />
-      </view>
-      <view class="city-panel__locate" bind:tap="onRequestPreciseLocation">
-        <text class="city-panel__locate-text">使用当前位置</text>
-        <text class="city-panel__locate-hint">{{hasPreciseLocation ? '已精确定位' : '需授权位置权限'}}</text>
-      </view>
-      <view wx:if="{{filteredCities.length > 0}}" class="city-panel__list">
-        <view
-          wx:for="{{filteredCities}}"
-          wx:key="name"
-          class="city-panel__item {{currentCity === item.name ? 'city-panel__item--active' : ''}}"
-          bind:tap="onSelectCity"
-          data-city="{{item.name}}"
-        >
-          <text>{{item.name}}</text>
-          <text wx:if="{{currentCity === item.name}}" class="city-panel__check">✓</text>
-        </view>
-      </view>
-      <view wx:else class="city-panel__empty">
-        <text>未找到匹配的城市</text>
-      </view>
-    </view>
-  </bottom-sheet>
-
-  <!-- 排序面板 -->
-  <bottom-sheet
-    visible="{{sortPanelVisible}}"
-    title="排序方式"
-    bind:close="onClosePanels"
-  >
-    <view class="panel-options">
-      <view
-        wx:for="{{sortOptions}}"
-        wx:key="value"
-        class="panel-option {{activeSort === item.value ? 'panel-option--active' : ''}}"
-        bind:tap="onSelectSort"
-        data-value="{{item.value}}"
-      >
-        <text>{{item.label}}</text>
-        <text wx:if="{{activeSort === item.value}}" class="panel-option__check">✓</text>
-      </view>
-    </view>
-  </bottom-sheet>
 </view>
