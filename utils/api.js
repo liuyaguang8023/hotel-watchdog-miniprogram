@@ -89,7 +89,9 @@ function searchHotels(params) {
     sentiment: params.category || '',
     sort: params.sort || 'default',
     page: params.page || 1,
-    page_size: 15
+    page_size: 15,
+    lat: params.lat || '',
+    lng: params.lng || ''
   }
   return request('/api/v1/miniapp/hotels/search' + buildQuery(query))
 }
@@ -124,6 +126,14 @@ function checkServiceHealth() {
   return request('/api/v1/miniapp/config').then(function() { return { ok: true } }).catch(function() { return null })
 }
 
+// ========================================
+// 位置逆地理编码
+// GET /api/v1/miniapp/location/resolve
+// ========================================
+function resolveLocation(lat, lng) {
+  return request('/api/v1/miniapp/location/resolve' + buildQuery({ lat: lat, lng: lng }))
+}
+
 module.exports = {
   getBaseUrl: getBaseUrl,
   searchHotels: searchHotels,
@@ -131,5 +141,6 @@ module.exports = {
   getFeed: getFeed,
   getNegativeSentiments: getNegativeSentiments,
   getMiniappConfig: getMiniappConfig,
-  checkServiceHealth: checkServiceHealth
+  checkServiceHealth: checkServiceHealth,
+  resolveLocation: resolveLocation
 }
