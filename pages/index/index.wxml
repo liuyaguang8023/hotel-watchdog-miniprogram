@@ -36,17 +36,6 @@
       <text class="sp-header__cancel" bind:tap="onBackToHome">取消</text>
     </view>
 
-    <!-- 风险类型筛选 -->
-    <scroll-view class="sp-filters" scroll-x enhanced show-scrollbar="{{false}}">
-      <text
-        wx:for="{{filterCategories}}"
-        wx:key="value"
-        class="sp-chip sp-chip--{{item.value}} {{activeCategory === item.value ? 'sp-chip--active' : ''}}"
-        bind:tap="onSelectCategory"
-        data-value="{{item.value}}"
-      >{{item.label}}</text>
-    </scroll-view>
-
     <!-- 结果摘要 + 排序 -->
     <view class="sp-meta">
       <text class="sp-meta__count">共 <text class="sp-meta__num">{{totalCount}}</text> 条风险舆情</text>

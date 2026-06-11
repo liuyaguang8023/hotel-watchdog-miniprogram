@@ -22,15 +22,6 @@ Page({
     hasSearched: false,
     executedKeyword: '',
 
-    // 风险类型筛选
-    filterCategories: [
-      { label: '安全', value: 'safety' },
-      { label: '卫生', value: 'hygiene' },
-      { label: '价格', value: 'price' },
-      { label: '服务', value: 'service' }
-    ],
-    activeCategory: '',
-
     // 搜索结果
     resultList: [],
     totalCount: 0,
@@ -180,20 +171,6 @@ Page({
   },
 
   // ========================================
-  // 风险类型筛选
-  // ========================================
-  onSelectCategory(e) {
-    var value = e.currentTarget.dataset.value
-    var newValue = (this.data.activeCategory === value) ? '' : value
-    this.setData({
-      activeCategory: newValue,
-      page: 1,
-      resultList: []
-    })
-    this._performSearch()
-  },
-
-  // ========================================
   // 排序
   // ========================================
   onToggleSort() {
@@ -232,7 +209,7 @@ Page({
   },
 
   onBackToHome() {
-    this.setData({ hasSearched: false, resultList: [], totalCount: 0, activeCategory: '' })
+    this.setData({ hasSearched: false, resultList: [], totalCount: 0 })
   },
 
   // ========================================
@@ -245,10 +222,6 @@ Page({
     var params = {
       keyword: this.data.executedKeyword,
       page: this.data.page
-    }
-
-    if (this.data.activeCategory) {
-      params.category = this.data.activeCategory
     }
 
     if (this.data.activeSort !== 'default') {

@@ -153,30 +153,6 @@
   flex-shrink: 0;
 }
 
-/* 筛选条 */
-.sp-filters {
-  white-space: nowrap;
-  padding: 10px 16px;
-  background: var(--color-surface);
-  border-bottom: 0.5px solid var(--color-border-light);
-}
-
-.sp-chip {
-  display: inline-block;
-  padding: 5px 12px;
-  border-radius: 14px;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-page);
-  margin-right: 8px;
-  transition: all 0.15s;
-}
-
-.sp-chip--safety.sp-chip--active { background: var(--color-safety); color: #fff; }
-.sp-chip--hygiene.sp-chip--active { background: var(--color-hygiene); color: #fff; }
-.sp-chip--price.sp-chip--active { background: var(--color-price); color: #fff; }
-.sp-chip--service.sp-chip--active { background: #7C3AED; color: #fff; }
-
 /* 结果摘要 */
 .sp-meta {
   display: flex;
