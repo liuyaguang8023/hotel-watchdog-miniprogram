@@ -148,10 +148,27 @@
 }
 
 .search-bar__back {
-  font-size: 18px;
-  color: var(--color-accent);
-  padding: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-surface-page);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+}
+
+.search-bar__back:active {
+  background: var(--color-border);
+}
+
+.search-bar__back-arrow {
+  width: 8px;
+  height: 8px;
+  border-left: 2px solid var(--color-accent);
+  border-bottom: 2px solid var(--color-accent);
+  transform: rotate(45deg);
+  margin-left: 2px;
 }
 
 .search-bar__input-box {

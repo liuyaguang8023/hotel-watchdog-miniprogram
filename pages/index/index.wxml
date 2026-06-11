@@ -50,7 +50,9 @@
   <view wx:else class="search-view">
     <!-- 搜索栏 -->
     <view class="search-bar">
-      <text class="search-bar__back" bind:tap="onBackToHome">←</text>
+      <view class="search-bar__back" bind:tap="onBackToHome">
+        <view class="search-bar__back-arrow"></view>
+      </view>
       <view class="search-bar__input-box {{searchFocused ? 'search-bar__input-box--focused' : ''}}">
         <view class="search-bar__icon"></view>
         <input
