@@ -1,16 +1,15 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/search/search",
     "pages/detail/detail"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#1A365D",
-    "navigationBarTextStyle": "white",
-    "navigationBarTitleText": "住了么 · 酒店舆情",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "住了么",
     "navigationStyle": "default",
-    "backgroundColor": "#F7F7FA",
-    "backgroundTextStyle": "light"
+    "backgroundColor": "#F5F5F7",
+    "backgroundTextStyle": "dark"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
