@@ -19,6 +19,29 @@
   padding: 0 24px;
 }
 
+.home-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  font-size: 13px;
+  color: var(--color-accent);
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.home-loc__text {
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-loc__arrow { font-size: 8px; opacity: 0.4; }
+
 .home-brand {
   font-size: 36px;
   font-weight: 700;
@@ -32,37 +55,6 @@
   color: var(--color-text-tertiary);
   margin-bottom: 32px;
 }
-
-.home-search-wrap {
-  position: relative;
-  width: 100%;
-}
-
-.home-search__tag {
-  position: absolute;
-  top: -12px;
-  left: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 10px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  font-size: 11px;
-  color: var(--color-accent);
-  font-weight: 500;
-  z-index: 1;
-}
-
-.home-search__tag-text {
-  max-width: 60px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-search__tag-arrow { font-size: 7px; opacity: 0.4; }
 
 .home-search {
   display: flex;
@@ -101,43 +93,39 @@
    ============================================ */
 .sp-header {
   display: flex;
-  align-items: center;
-  padding: 16px 16px 8px;
+  flex-direction: column;
+  padding: 8px 16px;
   background: var(--color-surface);
   gap: 8px;
 }
 
-.sp-header__tag {
-  position: absolute;
-  top: -8px;
-  left: 0;
+.sp-header__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-header__loc {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 1px 8px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  padding: 2px 10px;
+  background: var(--color-surface-page);
+  border-radius: 10px;
   font-size: 11px;
   color: var(--color-accent);
   font-weight: 500;
-  z-index: 1;
+  flex-shrink: 0;
 }
 
-.sp-header__tag-text {
-  max-width: 56px;
+.sp-header__loc-text {
+  max-width: 60px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sp-header__tag-arrow { font-size: 7px; opacity: 0.4; }
-
-.sp-header__bar-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
+.sp-header__loc-arrow { font-size: 7px; opacity: 0.4; }
 
 .sp-header__bar {
   display: flex;

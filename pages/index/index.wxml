@@ -1,19 +1,17 @@
 <view class="page">
   <!-- 首页状态 -->
   <view wx:if="{{!hasSearched}}" class="home">
+    <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
+      <view class="home-loc">
+        <text class="home-loc__text">{{regionDisplay}}</text>
+        <text class="home-loc__arrow">▼</text>
+      </view>
+    </picker>
     <text class="home-brand">住了么</text>
     <text class="home-tagline">酒店风险早知道</text>
-    <view class="home-search-wrap">
-      <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
-        <view class="home-search__tag">
-          <text class="home-search__tag-text">{{regionDisplay}}</text>
-          <text class="home-search__tag-arrow">▼</text>
-        </view>
-      </picker>
-      <view class="home-search" bind:tap="onOpenSearch">
-        <view class="home-search__icon"></view>
-        <text class="home-search__placeholder">搜索酒店名称或品牌</text>
-      </view>
+    <view class="home-search" bind:tap="onOpenSearch">
+      <view class="home-search__icon"></view>
+      <text class="home-search__placeholder">搜索酒店名称或品牌</text>
     </view>
   </view>
 
@@ -21,19 +19,19 @@
   <view wx:else class="search-page">
     <!-- 搜索栏 -->
     <view class="sp-header">
-      <view class="sp-header__bar-wrap">
-        <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
-          <view class="sp-header__tag">
-            <text class="sp-header__tag-text">{{regionDisplay}}</text>
-            <text class="sp-header__tag-arrow">▼</text>
-          </view>
-        </picker>
+      <picker mode="region" value="{{selectedRegion}}" bindchange="onRegionChange">
+        <view class="sp-header__loc">
+          <text class="sp-header__loc-text">{{regionDisplay}}</text>
+          <text class="sp-header__loc-arrow">▼</text>
+        </view>
+      </picker>
+      <view class="sp-header__row">
         <view class="sp-header__bar" bind:tap="onOpenSearch">
           <view class="sp-header__icon"></view>
           <text class="sp-header__keyword">{{executedKeyword}}</text>
         </view>
+        <text class="sp-header__cancel" bind:tap="onBackToHome">取消</text>
       </view>
-      <text class="sp-header__cancel" bind:tap="onBackToHome">取消</text>
     </view>
 
     <!-- 结果摘要 + 排序 -->
