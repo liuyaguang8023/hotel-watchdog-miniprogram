@@ -55,6 +55,31 @@ App({
       .catch(function () {
         // 模糊定位失败不影响使用，用户可手动选城市
       })
+      .then(function () {
+        // 模糊定位完成后，尝试精确定位（启动时自动请求授权）
+        that._requestPreciseLocation()
+      })
+  },
+
+  _requestPreciseLocation() {
+    var location = require('./utils/location')
+    var that = this
+    location.requestPreciseLocation()
+      .then(function (data) {
+        that.globalData.currentLocation = {
+          lat: data.lat,
+          lng: data.lng,
+          city: data.city || '',
+          province: data.province || '',
+          precise: true
+        }
+        if (data.city) {
+          that.globalData.currentCity = data.city
+        }
+      })
+      .catch(function () {
+        // 精确定位失败（用户拒绝授权等），保持模糊定位结果
+      })
   },
 
   globalData: {
