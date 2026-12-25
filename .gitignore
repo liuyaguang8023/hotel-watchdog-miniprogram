@@ -17,3 +17,5 @@ project.private.config.json
 .env.local
 .worktrees/
 .superpowers/
+
+.mcp.json
